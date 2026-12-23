@@ -476,11 +476,11 @@ abstract class AppLocalizations {
   /// **'Switch to dark theme'**
   String get semanticsThemeToDark;
 
-  /// No description provided for @shareBooking.
+  /// No description provided for @shareBookingPage.
   ///
   /// In en, this message translates to:
-  /// **'Share booking'**
-  String get shareBooking;
+  /// **'Share booking page'**
+  String get shareBookingPage;
 
   /// No description provided for @copyBookingLink.
   ///
@@ -491,26 +491,26 @@ abstract class AppLocalizations {
   /// No description provided for @bookingLinkCopied.
   ///
   /// In en, this message translates to:
-  /// **'Booking link copied.'**
+  /// **'Booking page link copied.'**
   String get bookingLinkCopied;
 
-  /// No description provided for @shareBookingMessage.
+  /// No description provided for @shareBookingPageMessage.
   ///
   /// In en, this message translates to:
-  /// **'TDB Shuttle booking {id}\nPhone: {phone}\nOpen this link to view the booking:\n{link}'**
-  String shareBookingMessage(String id, String phone, String link);
+  /// **'TDB Shuttle booking page\nOpen this link to choose a trip and book seats:\n{link}'**
+  String shareBookingPageMessage(String link);
 
-  /// No description provided for @semanticsShareBooking.
+  /// No description provided for @semanticsShareBookingPage.
   ///
   /// In en, this message translates to:
-  /// **'Share booking {id}'**
-  String semanticsShareBooking(String id);
+  /// **'Share booking page'**
+  String get semanticsShareBookingPage;
 
-  /// No description provided for @semanticsCopyBookingLink.
+  /// No description provided for @semanticsCopyBookingPageLink.
   ///
   /// In en, this message translates to:
-  /// **'Copy booking link {id}'**
-  String semanticsCopyBookingLink(String id);
+  /// **'Copy booking page link'**
+  String get semanticsCopyBookingPageLink;
 }
 
 class _AppLocalizationsDelegate

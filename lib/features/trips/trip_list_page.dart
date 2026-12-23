@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 
 import '../../core/motion/app_motion.dart';
 import '../../core/routing/app_router.dart';
+import '../../core/routing/booking_link.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/time/ist_clock.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/brand_app_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../bookings/booking_share.dart';
 import '../locale_controller.dart';
 import '../theme_controller.dart';
 import 'trip_search_controller.dart';
@@ -108,6 +110,23 @@ class _TripListPageState extends State<TripListPage> {
         title: l10n.appTitle,
         subtitle: l10n.brandSubtitle,
         actions: [
+          Semantics(
+            button: true,
+            label: l10n.semanticsShareBookingPage,
+            child: IconButton(
+              key: const Key('shareBookingPageAppBar'),
+              tooltip: l10n.shareBookingPage,
+              onPressed: () {
+                final link = tripsDeepLink(
+                  routeId: controller.selectedRouteId,
+                  dateIst: controller.selectedDate,
+                );
+                shareBookingPageLink(l10n.shareBookingPageMessage(link));
+              },
+              icon: const Icon(Icons.share_outlined),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            ),
+          ),
           Semantics(
             button: true,
             label: l10n.semanticsMyBookings,
@@ -277,6 +296,29 @@ class _TripListPageState extends State<TripListPage> {
               ),
             ),
             _TripListBody(controller: controller),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                0,
+              ),
+              child: AppSurface(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: BookingPageShareActions(
+                  link: tripsDeepLink(
+                    routeId: controller.selectedRouteId,
+                    dateIst: controller.selectedDate,
+                  ),
+                  shareMessage: l10n.shareBookingPageMessage(
+                    tripsDeepLink(
+                      routeId: controller.selectedRouteId,
+                      dateIst: controller.selectedDate,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

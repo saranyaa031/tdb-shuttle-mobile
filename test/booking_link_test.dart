@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pilgrim_shuttle_bus_seat_app/api/models.dart';
 import 'package:pilgrim_shuttle_bus_seat_app/core/routing/booking_link.dart';
 
 import 'helpers/test_app.dart';
@@ -11,87 +10,57 @@ void main() {
     await prepareTestBindings();
   });
 
-  test('booking deep link uses the normalized phone and booking id', () {
+  test('booking page deep link uses the P2 trips route and date', () {
     expect(
-      bookingDeepLink(phone: '09876543210', bookingId: 'BKG-0001'),
-      'tdbshuttle://bookings?phone=9876543210&id=BKG-0001',
+      tripsDeepLink(routeId: 'NLK-PMB', dateIst: DateTime(2026, 12, 27)),
+      'tdbshuttle://trips?route=NLK-PMB&date=2026-12-27',
     );
   });
 
-  testWidgets('booking deep link opens My bookings and shows the booking', (
+  testWidgets('main booking page shows the shareable trips deep link', (
     tester,
   ) async {
-    final api = buildApi();
-    await api.createBooking(
-      const CreateBookingRequest(
-        tripId: 'NLK-PMB-2026-12-24-0600',
-        passengerName: 'Asha',
-        phone: '9876543210',
-        seats: 1,
-        idempotencyKey: 'share-link',
-      ),
-    );
+    await pumpApp(tester, api: buildApi());
 
-    await pumpApp(
-      tester,
-      api: api,
-      initialLocation: 'tdbshuttle://bookings?phone=09876543210&id=BKG-0001',
-    );
-
-    expect(find.byKey(const Key('lookupPhoneField')), findsOneWidget);
-    expect(find.byKey(const Key('booking-BKG-0001')), findsOneWidget);
-    expect(find.byKey(const Key('shareBooking-BKG-0001')), findsOneWidget);
+    await tester.fling(find.byType(ListView).first, const Offset(0, -800), 1000);
+    await tester.pumpAndSettle();
+    final share = find.byKey(const Key('shareBookingPage'));
+    expect(share, findsOneWidget);
     expect(
-      find.text('tdbshuttle://bookings?phone=9876543210&id=BKG-0001'),
+      find.text('tdbshuttle://trips?route=NLK-PMB&date=2026-12-23'),
       findsOneWidget,
     );
   });
 
-  testWidgets('copy booking link puts the deep link on the clipboard', (
-    tester,
-  ) async {
-    final api = buildApi();
-    await api.createBooking(
-      const CreateBookingRequest(
-        tripId: 'NLK-PMB-2026-12-24-0600',
-        passengerName: 'Asha',
-        phone: '9876543210',
-        seats: 1,
-        idempotencyKey: 'copy-link',
-      ),
-    );
-
-    String? clipboardText;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        if (call.method == 'Clipboard.setData') {
-          clipboardText = (call.arguments as Map)['text'] as String?;
-        }
-        return null;
-      },
-    );
-    addTearDown(() {
+  testWidgets(
+    'copy booking page link puts the trips deep link on the clipboard',
+    (tester) async {
+      String? clipboardText;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
-        null,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboardText = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
       );
-    });
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
 
-    await pumpApp(tester, api: api);
-    await tester.tap(find.byKey(const Key('openBookings')));
+    await pumpApp(tester, api: buildApi());
+    await tester.fling(find.byType(ListView).first, const Offset(0, -800), 1000);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('lookupPhoneField')),
-      '9876543210',
-    );
-    await tester.tap(find.byKey(const Key('searchBookings')));
+    final copy = find.byKey(const Key('copyBookingPageLink'));
+    await tester.tap(copy);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('copyBookingLink-BKG-0001')));
-    await tester.pumpAndSettle();
-
-    expect(clipboardText, 'tdbshuttle://bookings?phone=9876543210&id=BKG-0001');
-    expect(find.text('Booking link copied.'), findsOneWidget);
-  });
+      expect(clipboardText, 'tdbshuttle://trips?route=NLK-PMB&date=2026-12-23');
+      expect(find.text('Booking page link copied.'), findsOneWidget);
+    },
+  );
 }

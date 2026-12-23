@@ -62,10 +62,10 @@
   "themeDark": "ഡാർക്ക്",
   "semanticsThemeToLight": "ലൈറ്റ് തീമിലേക്ക് മാറ്റുക",
   "semanticsThemeToDark": "ഡാർക്ക് തീമിലേക്ക് മാറ്റുക",
-  "shareBooking": "ബുക്കിംഗ് പങ്കിടുക",
+  "shareBookingPage": "ബുക്കിംഗ് പേജ് പങ്കിടുക",
   "copyBookingLink": "ലിങ്ക് പകർത്തുക",
-  "bookingLinkCopied": "ബുക്കിംഗ് ലിങ്ക് പകർത്തി.",
-  "shareBookingMessage": "ടിഡിബി ഷട്ടിൽ ബുക്കിംഗ് {id}\nഫോൺ: {phone}\nബുക്കിംഗ് കാണാൻ ഈ ലിങ്ക് തുറക്കുക:\n{link}",
-  "semanticsShareBooking": "ബുക്കിംഗ് {id} പങ്കിടുക",
-  "semanticsCopyBookingLink": "ബുക്കിംഗ് ലിങ്ക് {id} പകർത്തുക"
+  "bookingLinkCopied": "ബുക്കിംഗ് പേജ് ലിങ്ക് പകർത്തി.",
+  "shareBookingPageMessage": "ടിഡിബി ഷട്ടിൽ ബുക്കിംഗ് പേജ്\nയാത്ര തിരഞ്ഞെടുത്ത് സീറ്റ് ബുക്ക് ചെയ്യാൻ ഈ ലിങ്ക് തുറക്കുക:\n{link}",
+  "semanticsShareBookingPage": "ബുക്കിംഗ് പേജ് പങ്കിടുക",
+  "semanticsCopyBookingPageLink": "ബുക്കിംഗ് പേജ് ലിങ്ക് പകർത്തുക"
 }
