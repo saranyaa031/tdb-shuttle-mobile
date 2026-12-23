@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/models.dart';
@@ -117,7 +118,7 @@ class _BookingPageState extends State<BookingPage> {
                           const SizedBox(height: 20),
                           FilledButton(
                             key: const Key('backToTrips'),
-                            onPressed: () => Navigator.of(context).pop(),
+                            onPressed: () => context.pop(),
                             child: const Text('Back to trips'),
                           ),
                         ],

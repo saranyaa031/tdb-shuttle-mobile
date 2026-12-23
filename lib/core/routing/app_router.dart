@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/trips/booking_page.dart';
+import '../../features/trips/trip_list_page.dart';
+import '../storage/app_prefs.dart';
+import '../time/ist_clock.dart';
+
+GoRouter createAppRouter({
+  required AppPrefs prefs,
+  DateTime Function()? nowIst,
+}) {
+  final clock = nowIst ?? IstClock.now;
+
+  String fallbackTripsLocation(Uri uri) {
+    final route = uri.queryParameters['route'] ?? prefs.routeId ?? 'NLK-PMB';
+    final date =
+        uri.queryParameters['date'] ?? prefs.dateYmd ?? IstClock.ymd(clock());
+    return '/trips?route=$route&date=$date';
+  }
+
+  return GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        redirect: (context, state) => fallbackTripsLocation(state.uri),
+      ),
+      GoRoute(
+        path: '/trips',
+        builder: (context, state) {
+          final route = state.uri.queryParameters['route'];
+          final date = state.uri.queryParameters['date'];
+          return TripListPage(
+            key: ValueKey('trips-$route-$date'),
+            routeQuery: route,
+            dateQuery: date,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: ':tripId/book',
+            builder: (context, state) {
+              return BookingPage(tripId: state.pathParameters['tripId']!);
+            },
+          ),
+        ],
+      ),
+    ],
+    redirect: (context, state) {
+      final uri = state.uri;
+      // tdbshuttle://trips?route=NLK-PMB&date=2026-12-27
+      if (uri.host == 'trips' && (uri.path.isEmpty || uri.path == '/')) {
+        final query = uri.query.isEmpty ? '' : '?${uri.query}';
+        return '/trips$query';
+      }
+      return null;
+    },
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(child: Text(state.error.toString())),
+    ),
+  );
+}
+
+String tripsLocation({required String routeId, required DateTime dateIst}) {
+  return '/trips?route=$routeId&date=${IstClock.ymd(dateIst)}';
+}
