@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// Asia/Kolkata has no daylight saving time, so IST is always UTC+05:30.
 class IstClock {
   const IstClock._();
@@ -43,5 +45,13 @@ class IstClock {
       return null;
     }
     return DateTime(year, month, day);
+  }
+
+  static String formatDate(DateTime ist, String locale) {
+    return DateFormat.yMMMEd(locale).format(ist);
+  }
+
+  static String formatTime(DateTime ist, String locale) {
+    return DateFormat.jm(locale).format(ist);
   }
 }
