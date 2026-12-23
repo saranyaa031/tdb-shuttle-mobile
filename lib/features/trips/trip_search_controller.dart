@@ -16,7 +16,7 @@ class TripSearchController extends ChangeNotifier {
     selectedDate = IstClock.dateOnly(_nowIst());
     selectedRouteId = prefs.routeId ?? 'NLK-PMB';
     final restoredDate = IstClock.parseYmd(prefs.dateYmd);
-    if (restoredDate != null) {
+    if (restoredDate != null && _isBookableDate(restoredDate)) {
       selectedDate = restoredDate;
     }
   }
@@ -62,7 +62,7 @@ class TripSearchController extends ChangeNotifier {
       changed = true;
     }
     final parsed = IstClock.parseYmd(dateQuery);
-    if (parsed != null && parsed != selectedDate) {
+    if (parsed != null && _isBookableDate(parsed) && parsed != selectedDate) {
       selectedDate = parsed;
       changed = true;
     }
@@ -135,6 +135,11 @@ class TripSearchController extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  bool _isBookableDate(DateTime date) {
+    final day = IstClock.dateOnly(date);
+    return availableDates.contains(day);
   }
 
   Future<void> _persist() {
