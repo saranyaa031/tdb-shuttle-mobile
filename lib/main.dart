@@ -1,20 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-void main() {
-  runApp(const TdbShuttleSetupApp());
-}
+import 'app.dart';
 
-class TdbShuttleSetupApp extends StatelessWidget {
-  const TdbShuttleSetupApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('TDB Shuttle setup'),
-        ),
-      ),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('en');
+  runApp(const TdbShuttleApp());
 }
