@@ -8,6 +8,9 @@ import 'shuttle_api.dart';
 /// In-memory stand-in for the TDB shuttle backend.
 ///
 /// Each call waits 200–1500 ms and fails at [failureRate] (default 20%).
+/// [createBooking] is idempotent on [CreateBookingRequest.idempotencyKey]:
+/// a retry after a lost response returns the original booking and does not
+/// decrement seats a second time.
 class MockShuttleApi implements ShuttleApi {
   MockShuttleApi({
     this.failureRate = 0.2,
@@ -48,6 +51,7 @@ class MockShuttleApi implements ShuttleApi {
 
   final Map<String, Trip> _trips = {};
   final Map<String, Booking> _bookings = {};
+  final Map<String, Booking> _bookingsByIdempotencyKey = {};
   int _bookingSeq = 1;
 
   DateTime get nowIst => _nowIst();
@@ -135,6 +139,15 @@ class MockShuttleApi implements ShuttleApi {
   Future<Booking> createBooking(CreateBookingRequest request) async {
     await _simulateNetwork();
 
+    if (request.idempotencyKey.trim().isEmpty) {
+      throw ApiException('Idempotency key is required');
+    }
+
+    final existing = _bookingsByIdempotencyKey[request.idempotencyKey];
+    if (existing != null) {
+      return existing;
+    }
+
     final name = request.passengerName.trim();
     final phone = normalizePhone(request.phone);
     if (name.length < 2) {
@@ -172,6 +185,7 @@ class MockShuttleApi implements ShuttleApi {
     );
     _bookingSeq += 1;
     _bookings[booking.id] = booking;
+    _bookingsByIdempotencyKey[request.idempotencyKey] = booking;
     return booking;
   }
 

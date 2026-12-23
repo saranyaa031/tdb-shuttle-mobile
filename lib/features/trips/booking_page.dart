@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../api/models.dart';
 import '../../api/shuttle_api.dart';
@@ -21,7 +22,9 @@ class _BookingPageState extends State<BookingPage> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _seatsController = TextEditingController(text: '1');
+  final _idempotencyKey = const Uuid().v4();
 
+  bool _submitting = false;
   String? _error;
   Booking? _booking;
   int? _remainingAfterBooking;
@@ -44,9 +47,16 @@ class _BookingPageState extends State<BookingPage> {
   }
 
   Future<void> _submit(Trip trip) async {
+    if (_submitting) {
+      return;
+    }
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
     final search = context.read<TripSearchController>();
     await search.loadTrips();
     if (!mounted) {
@@ -55,6 +65,7 @@ class _BookingPageState extends State<BookingPage> {
     final latest = _trip(search) ?? trip;
     if (!latest.canBook(search.nowIst)) {
       setState(() {
+        _submitting = false;
         _error = latest.isDeparted(search.nowIst)
             ? 'This trip has already departed.'
             : 'This trip is full.';
@@ -68,6 +79,7 @@ class _BookingPageState extends State<BookingPage> {
           passengerName: _nameController.text,
           phone: _phoneController.text,
           seats: int.parse(_seatsController.text.trim()),
+          idempotencyKey: _idempotencyKey,
         ),
       );
       if (!mounted) {
@@ -82,13 +94,15 @@ class _BookingPageState extends State<BookingPage> {
         _remainingAfterBooking =
             _trip(context.read<TripSearchController>())?.remainingSeats ?? 0;
         _error = null;
+        _submitting = false;
       });
     } catch (_) {
       if (!mounted) {
         return;
       }
       setState(() {
-        _error = 'Booking failed. Please try again.';
+        _submitting = false;
+        _error = 'Booking failed. Your details were kept so you can retry.';
       });
     }
   }
@@ -194,8 +208,10 @@ class _BookingPageState extends State<BookingPage> {
                             const SizedBox(height: 20),
                             FilledButton(
                               key: const Key('submitBooking'),
-                              onPressed: () => _submit(trip),
-                              child: const Text('Book seats'),
+                              onPressed: _submitting ? null : () => _submit(trip),
+                              child: Text(
+                                _submitting ? 'Booking seats' : 'Book seats',
+                              ),
                             ),
                           ],
                         ),
