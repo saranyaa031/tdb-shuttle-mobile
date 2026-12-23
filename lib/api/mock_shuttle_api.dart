@@ -139,6 +139,10 @@ class MockShuttleApi implements ShuttleApi {
   Future<Booking> createBooking(CreateBookingRequest request) async {
     await _simulateNetwork();
 
+    if (request.idempotencyKey.trim().isEmpty) {
+      throw ApiException('Idempotency key is required');
+    }
+
     final existing = _bookingsByIdempotencyKey[request.idempotencyKey];
     if (existing != null) {
       return existing;
