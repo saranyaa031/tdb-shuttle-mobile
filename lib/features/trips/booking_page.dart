@@ -46,10 +46,24 @@ class _BookingPageState extends State<BookingPage> {
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
+    final search = context.read<TripSearchController>();
+    await search.loadTrips();
+    if (!mounted) {
+      return;
+    }
+    final latest = _trip(search) ?? trip;
+    if (!latest.canBook(search.nowIst)) {
+      setState(() {
+        _error = latest.isDeparted(search.nowIst)
+            ? 'This trip has already departed.'
+            : 'This trip is full.';
+      });
+      return;
+    }
     try {
       final booking = await context.read<ShuttleApi>().createBooking(
         CreateBookingRequest(
-          tripId: trip.id,
+          tripId: latest.id,
           passengerName: _nameController.text,
           phone: _phoneController.text,
           seats: int.parse(_seatsController.text.trim()),
