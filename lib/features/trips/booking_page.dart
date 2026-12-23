@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -6,6 +7,8 @@ import 'package:uuid/uuid.dart';
 import '../../api/models.dart';
 import '../../api/shuttle_api.dart';
 import '../../core/time/ist_clock.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../locale_controller.dart';
 import 'trip_search_controller.dart';
 
 class BookingPage extends StatefulWidget {
@@ -22,6 +25,7 @@ class _BookingPageState extends State<BookingPage> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _seatsController = TextEditingController(text: '1');
+  final _resultFocus = FocusNode();
   final _idempotencyKey = const Uuid().v4();
 
   bool _submitting = false;
@@ -30,10 +34,25 @@ class _BookingPageState extends State<BookingPage> {
   int? _remainingAfterBooking;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final search = context.read<TripSearchController>();
+      if (search.trips.every((trip) => trip.id != widget.tripId)) {
+        search.loadTrips();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
     _seatsController.dispose();
+    _resultFocus.dispose();
     super.dispose();
   }
 
@@ -50,6 +69,7 @@ class _BookingPageState extends State<BookingPage> {
     if (_submitting) {
       return;
     }
+    final l10n = AppLocalizations.of(context);
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
@@ -67,11 +87,12 @@ class _BookingPageState extends State<BookingPage> {
       setState(() {
         _submitting = false;
         _error = latest.isDeparted(search.nowIst)
-            ? 'This trip has already departed.'
-            : 'This trip is full.';
+            ? l10n.tripDeparted
+            : l10n.tripFull;
       });
       return;
     }
+
     try {
       final booking = await context.read<ShuttleApi>().createBooking(
         CreateBookingRequest(
@@ -89,53 +110,60 @@ class _BookingPageState extends State<BookingPage> {
       if (!mounted) {
         return;
       }
+      final refreshed = _trip(context.read<TripSearchController>());
+      final remaining = refreshed?.remainingSeats ?? 0;
+      final message = l10n.bookingSuccess(booking.seats, remaining);
       setState(() {
         _booking = booking;
-        _remainingAfterBooking =
-            _trip(context.read<TripSearchController>())?.remainingSeats ?? 0;
-        _error = null;
+        _remainingAfterBooking = remaining;
         _submitting = false;
       });
+      await SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      );
+      _resultFocus.requestFocus();
     } catch (_) {
       if (!mounted) {
         return;
       }
       setState(() {
         _submitting = false;
-        _error = 'Booking failed. Your details were kept so you can retry.';
+        _error = l10n.bookingFailed;
       });
+      await SemanticsService.sendAnnouncement(
+        View.of(context),
+        l10n.bookingFailed,
+        Directionality.of(context),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = context.watch<LocaleController>().locale.languageCode;
     final search = context.watch<TripSearchController>();
     final trip = _trip(search);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book trip')),
+      appBar: AppBar(title: Text(l10n.bookTrip)),
       body: SafeArea(
         child: trip == null
-            ? const Center(child: Text('No trips for this route and date.'))
+            ? Center(
+                child: search.loadingTrips
+                    ? const CircularProgressIndicator()
+                    : Text(l10n.noTrips),
+              )
             : SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: _booking != null
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Booking confirmed for ${_booking!.seats} seat(s). Remaining seats: $_remainingAfterBooking.',
-                            key: const Key('bookingSuccess'),
-                          ),
-                          const SizedBox(height: 8),
-                          Text('Booking ID: ${_booking!.id}'),
-                          const SizedBox(height: 20),
-                          FilledButton(
-                            key: const Key('backToTrips'),
-                            onPressed: () => context.pop(),
-                            child: const Text('Back to trips'),
-                          ),
-                        ],
+                    ? _SuccessView(
+                        booking: _booking!,
+                        remaining: _remainingAfterBooking ?? 0,
+                        focusNode: _resultFocus,
+                        locale: locale,
                       )
                     : Form(
                         key: _formKey,
@@ -143,20 +171,25 @@ class _BookingPageState extends State<BookingPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Departs ${IstClock.formatTime(trip.departureIst, 'en')} IST',
+                              l10n.departureTime(
+                                IstClock.formatTime(trip.departureIst, locale),
+                              ),
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
-                            Text('${trip.remainingSeats} seats left'),
+                            const SizedBox(height: 4),
+                            Text(l10n.remainingSeats(trip.remainingSeats)),
                             const SizedBox(height: 16),
                             TextFormField(
                               key: const Key('nameField'),
                               controller: _nameController,
-                              decoration: const InputDecoration(
-                                labelText: 'Passenger name',
-                                border: OutlineInputBorder(),
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: l10n.passengerName,
+                                border: const OutlineInputBorder(),
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().length < 2) {
-                                  return 'Enter the passenger name.';
+                                  return l10n.nameRequired;
                                 }
                                 return null;
                               },
@@ -166,14 +199,15 @@ class _BookingPageState extends State<BookingPage> {
                               key: const Key('phoneField'),
                               controller: _phoneController,
                               keyboardType: TextInputType.phone,
-                              decoration: const InputDecoration(
-                                labelText: 'Phone number',
-                                border: OutlineInputBorder(),
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: l10n.phoneNumber,
+                                border: const OutlineInputBorder(),
                               ),
                               validator: (value) {
                                 if (value == null ||
                                     !isValidIndianMobile(value)) {
-                                  return 'Enter a 10-digit Indian mobile number.';
+                                  return l10n.phoneInvalid;
                                 }
                                 return null;
                               },
@@ -183,17 +217,17 @@ class _BookingPageState extends State<BookingPage> {
                               key: const Key('seatsField'),
                               controller: _seatsController,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Seats',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: l10n.seats,
+                                border: const OutlineInputBorder(),
                               ),
                               validator: (value) {
                                 final seats = int.tryParse(value?.trim() ?? '');
                                 if (seats == null || seats < 1) {
-                                  return 'Enter at least 1 seat.';
+                                  return l10n.seatsInvalid;
                                 }
                                 if (seats > trip.remainingSeats) {
-                                  return 'Only ${trip.remainingSeats} seats are left.';
+                                  return l10n.seatsExceed(trip.remainingSeats);
                                 }
                                 return null;
                               },
@@ -203,14 +237,28 @@ class _BookingPageState extends State<BookingPage> {
                               Text(
                                 _error!,
                                 key: const Key('bookingError'),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
                               ),
                             ],
                             const SizedBox(height: 20),
-                            FilledButton(
-                              key: const Key('submitBooking'),
-                              onPressed: _submitting ? null : () => _submit(trip),
-                              child: Text(
-                                _submitting ? 'Booking seats' : 'Book seats',
+                            Semantics(
+                              button: true,
+                              label: l10n.semanticsBook,
+                              child: FilledButton(
+                                key: const Key('submitBooking'),
+                                onPressed: _submitting
+                                    ? null
+                                    : () => _submit(trip),
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48),
+                                ),
+                                child: Text(
+                                  _submitting
+                                      ? l10n.bookingInProgress
+                                      : l10n.submitBooking,
+                                ),
                               ),
                             ),
                           ],
@@ -218,6 +266,56 @@ class _BookingPageState extends State<BookingPage> {
                       ),
               ),
       ),
+    );
+  }
+}
+
+class _SuccessView extends StatelessWidget {
+  const _SuccessView({
+    required this.booking,
+    required this.remaining,
+    required this.focusNode,
+    required this.locale,
+  });
+
+  final Booking booking;
+  final int remaining;
+  final FocusNode focusNode;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Focus(
+            focusNode: focusNode,
+            child: Text(
+              l10n.bookingSuccess(booking.seats, remaining),
+              key: const Key('bookingSuccess'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.bookingIdLabel(booking.id)),
+        const SizedBox(height: 8),
+        Text(
+          l10n.departureTime(
+            IstClock.formatTime(booking.departureIst, locale),
+          ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton(
+          key: const Key('backToTrips'),
+          onPressed: () => context.pop(),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          child: Text(l10n.backToTrips),
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +9,9 @@ import 'core/routing/app_router.dart';
 import 'core/storage/app_prefs.dart';
 import 'core/time/ist_clock.dart';
 import 'features/bookings/my_bookings_controller.dart';
+import 'features/locale_controller.dart';
 import 'features/trips/trip_search_controller.dart';
+import 'l10n/generated/app_localizations.dart';
 
 class TdbShuttleApp extends StatefulWidget {
   const TdbShuttleApp({
@@ -47,6 +50,9 @@ class _TdbShuttleAppState extends State<TdbShuttleApp> {
         Provider<ShuttleApi>.value(value: _api),
         Provider<AppPrefs>.value(value: widget.prefs),
         ChangeNotifierProvider(
+          create: (_) => LocaleController(widget.prefs),
+        ),
+        ChangeNotifierProvider(
           create: (_) => TripSearchController(
             api: _api,
             prefs: widget.prefs,
@@ -57,14 +63,28 @@ class _TdbShuttleAppState extends State<TdbShuttleApp> {
           create: (_) => MyBookingsController(api: _api, nowIst: _nowIst),
         ),
       ],
-      child: MaterialApp.router(
-        title: 'TDB Shuttle',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB45309)),
-          useMaterial3: true,
-        ),
-        routerConfig: _router,
+      child: Consumer<LocaleController>(
+        builder: (context, localeController, _) {
+          return MaterialApp.router(
+            title: 'TDB Shuttle',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFFB45309),
+              ),
+              useMaterial3: true,
+            ),
+            locale: localeController.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: _router,
+          );
+        },
       ),
     );
   }
