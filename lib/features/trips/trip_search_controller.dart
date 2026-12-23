@@ -96,6 +96,7 @@ class TripSearchController extends ChangeNotifier {
       return;
     }
     selectedRouteId = routeId;
+    notifyListeners();
     await _persist();
     await loadTrips();
   }
@@ -106,6 +107,7 @@ class TripSearchController extends ChangeNotifier {
       return;
     }
     selectedDate = day;
+    notifyListeners();
     await _persist();
     await loadTrips();
   }

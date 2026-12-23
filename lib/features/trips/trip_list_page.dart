@@ -25,6 +25,8 @@ class TripListPage extends StatefulWidget {
 
 class _TripListPageState extends State<TripListPage> {
   bool _synced = false;
+  String? _appliedRouteQuery;
+  String? _appliedDateQuery;
 
   @override
   void initState() {
@@ -37,7 +39,7 @@ class _TripListPageState extends State<TripListPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.routeQuery != widget.routeQuery ||
         oldWidget.dateQuery != widget.dateQuery) {
-      _syncFromRoute();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _syncFromRoute());
     }
   }
 
@@ -51,51 +53,44 @@ class _TripListPageState extends State<TripListPage> {
     if (!mounted) {
       return;
     }
-    final controller = context.read<TripSearchController>();
-    final queryDate = IstClock.parseYmd(widget.dateQuery);
-    final routeMismatch =
-        widget.routeQuery != null &&
-        widget.routeQuery != controller.selectedRouteId;
-    final dateMismatch =
-        queryDate != null && queryDate != controller.selectedDate;
-    if (!_synced || routeMismatch || dateMismatch) {
-      _synced = true;
-      controller.bootstrap(
-        routeQuery: widget.routeQuery,
-        dateQuery: widget.dateQuery,
-      );
+    if (_synced &&
+        _appliedRouteQuery == widget.routeQuery &&
+        _appliedDateQuery == widget.dateQuery) {
+      return;
     }
+    _synced = true;
+    _appliedRouteQuery = widget.routeQuery;
+    _appliedDateQuery = widget.dateQuery;
+    context.read<TripSearchController>().bootstrap(
+      routeQuery: widget.routeQuery,
+      dateQuery: widget.dateQuery,
+    );
   }
 
-  Future<void> _onRouteChanged(String? routeId) async {
+  void _onRouteChanged(String? routeId) {
     if (routeId == null) {
       return;
     }
     final controller = context.read<TripSearchController>();
-    await controller.selectRoute(routeId);
-    if (!mounted) {
+    if (routeId == controller.selectedRouteId) {
       return;
     }
-    context.push(
-      tripsLocation(
-        routeId: controller.selectedRouteId,
-        dateIst: controller.selectedDate,
-      ),
+    context.go(
+      tripsLocation(routeId: routeId, dateIst: controller.selectedDate),
     );
+    controller.selectRoute(routeId);
   }
 
-  Future<void> _onDateChanged(DateTime date) async {
+  void _onDateChanged(DateTime date) {
     final controller = context.read<TripSearchController>();
-    await controller.selectDate(date);
-    if (!mounted) {
+    final day = IstClock.dateOnly(date);
+    if (day == controller.selectedDate) {
       return;
     }
-    context.push(
-      tripsLocation(
-        routeId: controller.selectedRouteId,
-        dateIst: controller.selectedDate,
-      ),
+    context.go(
+      tripsLocation(routeId: controller.selectedRouteId, dateIst: day),
     );
+    controller.selectDate(day);
   }
 
   @override
@@ -259,41 +254,11 @@ class _TripListPageState extends State<TripListPage> {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
-            SizedBox(
-              height: 72,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                scrollDirection: Axis.horizontal,
-                itemCount: controller.availableDates.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: AppSpacing.sm),
-                itemBuilder: (context, index) {
-                  final date = controller.availableDates[index];
-                  final selected = date == controller.selectedDate;
-                  final label = IstClock.formatDate(date, locale.languageCode);
-                  return Semantics(
-                    button: true,
-                    selected: selected,
-                    label: l10n.semanticsDate(label),
-                    child: ChoiceChip(
-                      key: Key('date-${IstClock.ymd(date)}'),
-                      avatar: Icon(
-                        selected
-                            ? Icons.event_available
-                            : Icons.calendar_today_outlined,
-                        size: AppIconSize.sm,
-                      ),
-                      label: Text(label),
-                      selected: selected,
-                      onSelected: (_) => _onDateChanged(date),
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                    ),
-                  );
-                },
-              ),
+            _DateStrip(
+              dates: controller.availableDates,
+              selectedDate: controller.selectedDate,
+              locale: locale.languageCode,
+              onSelected: _onDateChanged,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -308,6 +273,170 @@ class _TripListPageState extends State<TripListPage> {
               ),
             ),
             _TripListBody(controller: controller),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DateStrip extends StatefulWidget {
+  const _DateStrip({
+    required this.dates,
+    required this.selectedDate,
+    required this.locale,
+    required this.onSelected,
+  });
+
+  final List<DateTime> dates;
+  final DateTime selectedDate;
+  final String locale;
+  final ValueChanged<DateTime> onSelected;
+
+  @override
+  State<_DateStrip> createState() => _DateStripState();
+}
+
+class _DateStripState extends State<_DateStrip> {
+  final _scrollController = ScrollController();
+  final _chipKeys = <String, GlobalKey>{};
+  int _revealAttempts = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleReveal();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DateStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedDate != widget.selectedDate ||
+        oldWidget.locale != widget.locale) {
+      _scheduleReveal();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  GlobalKey _keyFor(DateTime date) {
+    return _chipKeys.putIfAbsent(IstClock.ymd(date), GlobalKey.new);
+  }
+
+  void _scheduleReveal() {
+    _revealAttempts = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
+  }
+
+  void _retryReveal() {
+    if (!mounted || _revealAttempts >= 8) {
+      return;
+    }
+    _revealAttempts += 1;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
+  }
+
+  Future<void> _revealSelected() async {
+    if (!mounted) {
+      return;
+    }
+    if (!_scrollController.hasClients) {
+      _retryReveal();
+      return;
+    }
+    final chipContext = _keyFor(widget.selectedDate).currentContext;
+    if (chipContext == null) {
+      _retryReveal();
+      return;
+    }
+    final chipBox = chipContext.findRenderObject();
+    final viewportBox = Scrollable.maybeOf(
+      chipContext,
+    )?.context.findRenderObject();
+    if (chipBox is! RenderBox ||
+        viewportBox is! RenderBox ||
+        !chipBox.hasSize ||
+        !viewportBox.hasSize) {
+      _retryReveal();
+      return;
+    }
+
+    final chipOrigin = chipBox.localToGlobal(
+      Offset.zero,
+      ancestor: viewportBox,
+    );
+    final target =
+        (_scrollController.offset +
+                chipOrigin.dx -
+                (viewportBox.size.width - chipBox.size.width) / 2)
+            .clamp(0.0, _scrollController.position.maxScrollExtent);
+    if ((target - _scrollController.offset).abs() < 1) {
+      return;
+    }
+
+    final duration = AppMotion.reduce(context)
+        ? Duration.zero
+        : AppMotion.medium;
+    if (duration == Duration.zero) {
+      _scrollController.jumpTo(target);
+      return;
+    }
+    await _scrollController.animateTo(
+      target,
+      duration: duration,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      height: 72,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            for (var index = 0; index < widget.dates.length; index++) ...[
+              if (index > 0) const SizedBox(width: AppSpacing.sm),
+              Builder(
+                builder: (context) {
+                  final date = widget.dates[index];
+                  final selected = date == widget.selectedDate;
+                  final label = IstClock.formatDate(date, widget.locale);
+                  return KeyedSubtree(
+                    key: _keyFor(date),
+                    child: Semantics(
+                      button: true,
+                      selected: selected,
+                      label: l10n.semanticsDate(label),
+                      child: ChoiceChip(
+                        key: Key('date-${IstClock.ymd(date)}'),
+                        avatar: Icon(
+                          selected
+                              ? Icons.event_available
+                              : Icons.calendar_today_outlined,
+                          size: AppIconSize.sm,
+                        ),
+                        label: Text(label),
+                        selected: selected,
+                        onSelected: (_) => widget.onSelected(date),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
