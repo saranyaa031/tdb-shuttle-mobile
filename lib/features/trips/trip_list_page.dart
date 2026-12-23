@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../core/time/ist_clock.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../locale_controller.dart';
 import 'trip_search_controller.dart';
 
 class TripListPage extends StatefulWidget {
@@ -97,17 +99,40 @@ class _TripListPageState extends State<TripListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = context.watch<LocaleController>().locale;
     final controller = context.watch<TripSearchController>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TDB Shuttle'),
+        title: Text(l10n.appTitle),
         actions: [
-          IconButton(
-            key: const Key('openBookings'),
-            tooltip: 'My bookings',
-            onPressed: () => context.push('/bookings'),
-            icon: const Icon(Icons.confirmation_number_outlined),
+          Semantics(
+            button: true,
+            label: l10n.semanticsMyBookings,
+            child: IconButton(
+              key: const Key('openBookings'),
+              tooltip: l10n.myBookings,
+              onPressed: () => context.push('/bookings'),
+              icon: const Icon(Icons.confirmation_number_outlined),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l10n.semanticsLanguage,
+            child: TextButton(
+              key: const Key('languageToggle'),
+              onPressed: () => context.read<LocaleController>().toggle(),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+              ),
+              child: Text(
+                locale.languageCode == 'ml'
+                    ? l10n.languageEnglish
+                    : l10n.languageMalayalam,
+              ),
+            ),
           ),
         ],
       ),
@@ -115,53 +140,64 @@ class _TripListPageState extends State<TripListPage> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 16),
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Text('All times are shown in India Standard Time (IST).'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Text(
+                l10n.istNote,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
             if (controller.loadingRoutes)
               const LinearProgressIndicator()
             else if (controller.routesError != null)
               _ErrorBanner(
-                message: 'Could not load routes. Check the connection and retry.',
+                message: l10n.routesError,
                 onRetry: controller.loadRoutes,
               )
             else
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Route',
-                    border: OutlineInputBorder(),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      key: const Key('routeDropdown'),
-                      isExpanded: true,
-                      value: controller.routes.any(
-                        (route) => route.id == controller.selectedRouteId,
-                      )
-                          ? controller.selectedRouteId
-                          : null,
-                      items: [
-                        for (final route in controller.routes)
-                          DropdownMenuItem(
-                            value: route.id,
-                            child: Text(route.nameEn),
-                          ),
-                      ],
-                      onChanged: _onRouteChanged,
+                child: Semantics(
+                  label: l10n.semanticsRoute,
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.selectRoute,
+                      border: const OutlineInputBorder(),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        key: const Key('routeDropdown'),
+                        isExpanded: true,
+                        value: controller.routes.any(
+                          (route) => route.id == controller.selectedRouteId,
+                        )
+                            ? controller.selectedRouteId
+                            : null,
+                        items: [
+                          for (final route in controller.routes)
+                            DropdownMenuItem(
+                              value: route.id,
+                              child: Text(
+                                route.nameFor(locale.languageCode),
+                              ),
+                            ),
+                        ],
+                        onChanged: _onRouteChanged,
+                      ),
                     ),
                   ),
                 ),
               ),
             const SizedBox(height: 12),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('Travel date'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l10n.selectDate,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
             SizedBox(
-              height: 64,
+              height: 72,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 scrollDirection: Axis.horizontal,
@@ -169,18 +205,32 @@ class _TripListPageState extends State<TripListPage> {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final date = controller.availableDates[index];
-                  return ChoiceChip(
-                    key: Key('date-${IstClock.ymd(date)}'),
-                    label: Text(IstClock.formatDate(date, 'en')),
-                    selected: date == controller.selectedDate,
-                    onSelected: (_) => _onDateChanged(date),
+                  final selected = date == controller.selectedDate;
+                  final label = IstClock.formatDate(
+                    date,
+                    locale.languageCode,
+                  );
+                  return Semantics(
+                    button: true,
+                    selected: selected,
+                    label: l10n.semanticsDate(label),
+                    child: ChoiceChip(
+                      key: Key('date-${IstClock.ymd(date)}'),
+                      label: Text(label),
+                      selected: selected,
+                      onSelected: (_) => _onDateChanged(date),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                    ),
                   );
                 },
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Text('Trips'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Text(
+                l10n.tripsTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
             _TripListBody(controller: controller),
           ],
@@ -197,6 +247,9 @@ class _TripListBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = context.watch<LocaleController>().locale.languageCode;
+
     if (controller.loadingTrips) {
       return const Padding(
         padding: EdgeInsets.all(24),
@@ -207,19 +260,14 @@ class _TripListBody extends StatelessWidget {
     }
     if (controller.tripsError != null) {
       return _ErrorBanner(
-        message: 'Could not load trips. Check the connection and retry.',
+        message: l10n.loadError,
         onRetry: controller.loadTrips,
       );
     }
     if (controller.trips.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(
-          child: Text(
-            'No trips for this route and date.',
-            key: Key('emptyTrips'),
-          ),
-        ),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(child: Text(l10n.noTrips, key: const Key('emptyTrips'))),
       );
     }
 
@@ -230,29 +278,35 @@ class _TripListBody extends StatelessWidget {
           for (final trip in controller.trips)
             Builder(
               builder: (context) {
+                final time = IstClock.formatTime(trip.departureIst, locale);
                 final departed = trip.isDeparted(controller.nowIst);
                 final bookable = trip.canBook(controller.nowIst);
                 final status = departed
-                    ? 'Departed'
+                    ? l10n.departed
                     : trip.isFull
-                    ? 'Full'
-                    : '${trip.remainingSeats} seats left';
+                    ? l10n.full
+                    : l10n.remainingSeats(trip.remainingSeats);
+
                 return Card(
-                  child: ListTile(
-                    key: Key('trip-${trip.id}'),
-                    title: Text(
-                      'Departs ${IstClock.formatTime(trip.departureIst, 'en')} IST',
-                    ),
-                    subtitle: Text(status, key: Key('remaining-${trip.id}')),
-                    trailing: bookable
-                        ? const Icon(Icons.chevron_right)
-                        : Text(status),
+                  child: Semantics(
+                    button: bookable,
                     enabled: bookable,
-                    onTap: bookable
-                        ? () => context.push(
-                            '/trips/${trip.id}/book?route=${controller.selectedRouteId}&date=${IstClock.ymd(controller.selectedDate)}',
-                          )
-                        : null,
+                    label: l10n.semanticsTrip(time, trip.remainingSeats),
+                    child: ListTile(
+                      key: Key('trip-${trip.id}'),
+                      minVerticalPadding: 12,
+                      title: Text(l10n.departureTime(time)),
+                      subtitle: Text(status, key: Key('remaining-${trip.id}')),
+                      trailing: bookable
+                          ? const Icon(Icons.chevron_right)
+                          : Text(status),
+                      enabled: bookable,
+                      onTap: bookable
+                          ? () => context.push(
+                              '/trips/${trip.id}/book?route=${controller.selectedRouteId}&date=${IstClock.ymd(controller.selectedDate)}',
+                            )
+                          : null,
+                    ),
                   ),
                 );
               },
@@ -271,16 +325,23 @@ class _ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(message, key: const Key('errorMessage'), textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          FilledButton(
-            key: const Key('retryButton'),
-            onPressed: onRetry,
-            child: const Text('Retry'),
+          Semantics(
+            button: true,
+            label: l10n.semanticsRetry,
+            child: FilledButton(
+              key: const Key('retryButton'),
+              onPressed: onRetry,
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: Text(l10n.retry),
+            ),
           ),
         ],
       ),

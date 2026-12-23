@@ -1,8 +1,6 @@
 # TDB Shuttle Mobile
 
-Travancore Devaswom Board pilgrim shuttle seat booking app.
-
-This `main` branch contains the Flutter project setup and the in-memory mock API. Feature work lands through pull requests.
+Travancore Devaswom Board pilgrim shuttle seat booking app. The backend is an in-memory mock API with simulated delay and a 20% failure rate.
 
 ## Run
 
@@ -32,5 +30,35 @@ iOS simulator:
 xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
 ```
 
-Selected route and date are restored after the app is killed and reopened. System back returns to the previous route/date query.
+Kill and reopen on Android:
 
+```bash
+adb shell am force-stop com.tdb.pilgrim_shuttle_bus_seat_app
+adb shell monkey -p com.tdb.pilgrim_shuttle_bus_seat_app -c android.intent.category.LAUNCHER 1
+```
+
+Selected route, date, and language are restored after process death.
+
+## Time zone
+
+Departure times, trip dates, and “departed” checks use India Standard Time (Asia/Kolkata, UTC+05:30) regardless of the device time zone.
+
+## Mock API
+
+`lib/api/mock_shuttle_api.dart` implements:
+
+- `getRoutes()`
+- `getTrips(routeId, dateIst)`
+- `createBooking(request)` with an `idempotencyKey` so retries cannot double-book
+- `getBookings(phone)`
+- `cancelBooking(bookingId)`
+
+Seeded routes: `NLK-PMB`, `PMB-NLK`, `ERM-PMB`. Each route has 7 days of trips, including full and already-departed services. One trip each day (`13:00` today on every route) starts with 10 seats so the booking remainder can be checked.
+
+## Pull requests
+
+- P1: https://github.com/saranyaa031/tdb-shuttle-mobile/pull/1
+- P2: https://github.com/saranyaa031/tdb-shuttle-mobile/pull/2
+- P3: https://github.com/saranyaa031/tdb-shuttle-mobile/pull/3
+- P4: https://github.com/saranyaa031/tdb-shuttle-mobile/pull/4
+- P5: (this pull request)
