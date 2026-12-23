@@ -32,11 +32,7 @@ GoRouter createAppRouter({
         builder: (context, state) {
           final route = state.uri.queryParameters['route'];
           final date = state.uri.queryParameters['date'];
-          return TripListPage(
-            key: ValueKey('trips-$route-$date'),
-            routeQuery: route,
-            dateQuery: date,
-          );
+          return TripListPage(routeQuery: route, dateQuery: date);
         },
         routes: [
           GoRoute(
