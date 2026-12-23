@@ -226,26 +226,22 @@ class AppLocalizationsMl extends AppLocalizations {
   String get semanticsThemeToDark => 'ഡാർക്ക് തീമിലേക്ക് മാറ്റുക';
 
   @override
-  String get shareBooking => 'ബുക്കിംഗ് പങ്കിടുക';
+  String get shareBookingPage => 'ബുക്കിംഗ് പേജ് പങ്കിടുക';
 
   @override
   String get copyBookingLink => 'ലിങ്ക് പകർത്തുക';
 
   @override
-  String get bookingLinkCopied => 'ബുക്കിംഗ് ലിങ്ക് പകർത്തി.';
+  String get bookingLinkCopied => 'ബുക്കിംഗ് പേജ് ലിങ്ക് പകർത്തി.';
 
   @override
-  String shareBookingMessage(String id, String phone, String link) {
-    return 'ടിഡിബി ഷട്ടിൽ ബുക്കിംഗ് $id\nഫോൺ: $phone\nബുക്കിംഗ് കാണാൻ ഈ ലിങ്ക് തുറക്കുക:\n$link';
+  String shareBookingPageMessage(String link) {
+    return 'ടിഡിബി ഷട്ടിൽ ബുക്കിംഗ് പേജ്\nയാത്ര തിരഞ്ഞെടുത്ത് സീറ്റ് ബുക്ക് ചെയ്യാൻ ഈ ലിങ്ക് തുറക്കുക:\n$link';
   }
 
   @override
-  String semanticsShareBooking(String id) {
-    return 'ബുക്കിംഗ് $id പങ്കിടുക';
-  }
+  String get semanticsShareBookingPage => 'ബുക്കിംഗ് പേജ് പങ്കിടുക';
 
   @override
-  String semanticsCopyBookingLink(String id) {
-    return 'ബുക്കിംഗ് ലിങ്ക് $id പകർത്തുക';
-  }
+  String get semanticsCopyBookingPageLink => 'ബുക്കിംഗ് പേജ് ലിങ്ക് പകർത്തുക';
 }

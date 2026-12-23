@@ -2,45 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../api/models.dart';
-import '../../core/routing/booking_link.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-Future<void> shareBookingLink({
-  required Booking booking,
-  required String message,
-}) {
-  return SharePlus.instance.share(
-    ShareParams(text: message, subject: booking.id),
-  );
+Future<void> shareBookingPageLink(String message) {
+  return SharePlus.instance.share(ShareParams(text: message));
 }
 
-Future<void> copyBookingLink(String link) {
+Future<void> copyBookingPageLink(String link) {
   return Clipboard.setData(ClipboardData(text: link));
 }
 
-class BookingShareActions extends StatelessWidget {
-  const BookingShareActions({
+class BookingPageShareActions extends StatelessWidget {
+  const BookingPageShareActions({
     super.key,
-    required this.booking,
+    required this.link,
     required this.shareMessage,
   });
 
-  final Booking booking;
+  final String link;
   final String shareMessage;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final link = bookingDeepLink(phone: booking.phone, bookingId: booking.id);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SelectableText(
           link,
-          key: Key('bookingLink-${booking.id}'),
+          key: const Key('bookingPageLink'),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -50,23 +42,22 @@ class BookingShareActions extends StatelessWidget {
           children: [
             Semantics(
               button: true,
-              label: l10n.semanticsShareBooking(booking.id),
+              label: l10n.semanticsShareBookingPage,
               child: FilledButton.tonalIcon(
-                key: Key('shareBooking-${booking.id}'),
-                onPressed: () =>
-                    shareBookingLink(booking: booking, message: shareMessage),
+                key: const Key('shareBookingPage'),
+                onPressed: () => shareBookingPageLink(shareMessage),
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
                 icon: const Icon(Icons.share_outlined, size: AppIconSize.md),
-                label: Text(l10n.shareBooking),
+                label: Text(l10n.shareBookingPage),
               ),
             ),
             Semantics(
               button: true,
-              label: l10n.semanticsCopyBookingLink(booking.id),
+              label: l10n.semanticsCopyBookingPageLink,
               child: OutlinedButton.icon(
-                key: Key('copyBookingLink-${booking.id}'),
+                key: const Key('copyBookingPageLink'),
                 onPressed: () async {
-                  await copyBookingLink(link);
+                  await copyBookingPageLink(link);
                   if (!context.mounted) {
                     return;
                   }

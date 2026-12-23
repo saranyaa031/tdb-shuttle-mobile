@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../api/models.dart';
 import '../../core/motion/app_motion.dart';
-import '../../core/routing/booking_link.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/time/ist_clock.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -11,7 +10,6 @@ import '../../core/widgets/brand_app_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../locale_controller.dart';
 import '../trips/trip_search_controller.dart';
-import 'booking_share.dart';
 import 'my_bookings_controller.dart';
 
 class MyBookingsPage extends StatefulWidget {
@@ -214,14 +212,6 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                             ? l10n.statusCancelled
                             : l10n.statusConfirmed,
                       ),
-                      shareMessage: l10n.shareBookingMessage(
-                        controller.bookings[index].id,
-                        controller.bookings[index].phone,
-                        bookingDeepLink(
-                          phone: controller.bookings[index].phone,
-                          bookingId: controller.bookings[index].id,
-                        ),
-                      ),
                       departed: controller.bookings[index].isDeparted(
                         controller.nowIst,
                       ),
@@ -268,7 +258,6 @@ class _BookingCard extends StatelessWidget {
   const _BookingCard({
     required this.booking,
     required this.summary,
-    required this.shareMessage,
     required this.departed,
     required this.onCancel,
     this.highlighted = false,
@@ -276,7 +265,6 @@ class _BookingCard extends StatelessWidget {
 
   final Booking booking;
   final String summary;
-  final String shareMessage;
   final bool departed;
   final VoidCallback onCancel;
   final bool highlighted;
@@ -328,8 +316,6 @@ class _BookingCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            const SizedBox(height: AppSpacing.sm),
-            BookingShareActions(booking: booking, shareMessage: shareMessage),
             if (booking.status == BookingStatus.confirmed)
               Align(
                 alignment: Alignment.centerLeft,

@@ -1,14 +1,12 @@
 import '../../api/models.dart';
+import '../time/ist_clock.dart';
 
-String bookingDeepLink({required String phone, String? bookingId}) {
-  final params = <String, String>{
-    'phone': normalizePhone(phone),
-    if (bookingId != null && bookingId.isNotEmpty) 'id': bookingId,
-  };
+/// P2 deep link for the main booking page: route and travel date.
+String tripsDeepLink({required String routeId, required DateTime dateIst}) {
   return Uri(
     scheme: 'tdbshuttle',
-    host: 'bookings',
-    queryParameters: params,
+    host: 'trips',
+    queryParameters: {'route': routeId, 'date': IstClock.ymd(dateIst)},
   ).toString();
 }
 

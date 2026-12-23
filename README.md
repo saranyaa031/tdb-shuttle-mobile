@@ -30,18 +30,10 @@ iOS simulator:
 xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
 ```
 
-After a booking, pilgrims can share a booking link on WhatsApp or copy it:
+Pilgrims can share the main booking page for the selected route and date:
 
 ```text
-tdbshuttle://bookings?phone=9876543210&id=BKG-0001
-```
-
-The phone that made the booking keeps it after the app is closed, so opening the link on that same phone shows the booking again.
-
-Android:
-
-```bash
-adb shell am start -a android.intent.action.VIEW -d "tdbshuttle://bookings?phone=9876543210&id=BKG-0001"
+tdbshuttle://trips?route=NLK-PMB&date=2026-12-27
 ```
 
 Kill and reopen on Android:
