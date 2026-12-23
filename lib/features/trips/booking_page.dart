@@ -121,7 +121,7 @@ class _BookingPageState extends State<BookingPage> {
       await SemanticsService.sendAnnouncement(
         View.of(context),
         message,
-        TextDirection.ltr,
+        Directionality.of(context),
       );
       _resultFocus.requestFocus();
     } catch (_) {
@@ -135,7 +135,7 @@ class _BookingPageState extends State<BookingPage> {
       await SemanticsService.sendAnnouncement(
         View.of(context),
         l10n.bookingFailed,
-        TextDirection.ltr,
+        Directionality.of(context),
       );
     }
   }
