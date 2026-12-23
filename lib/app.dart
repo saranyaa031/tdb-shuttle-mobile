@@ -7,6 +7,7 @@ import 'api/shuttle_api.dart';
 import 'core/routing/app_router.dart';
 import 'core/storage/app_prefs.dart';
 import 'core/time/ist_clock.dart';
+import 'features/bookings/my_bookings_controller.dart';
 import 'features/trips/trip_search_controller.dart';
 
 class TdbShuttleApp extends StatefulWidget {
@@ -51,6 +52,9 @@ class _TdbShuttleAppState extends State<TdbShuttleApp> {
             prefs: widget.prefs,
             nowIst: _nowIst,
           ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MyBookingsController(api: _api, nowIst: _nowIst),
         ),
       ],
       child: MaterialApp.router(
