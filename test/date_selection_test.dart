@@ -69,5 +69,18 @@ void main() {
       find.byKey(const Key('trip-NLK-PMB-2026-12-29-0600')),
       findsOneWidget,
     );
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const Key('date-2026-12-26')))
+          .selected,
+      isTrue,
+    );
+    expect(
+      find.byKey(const Key('trip-NLK-PMB-2026-12-26-0600')),
+      findsOneWidget,
+    );
   });
 }

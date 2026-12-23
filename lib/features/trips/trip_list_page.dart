@@ -25,8 +25,6 @@ class TripListPage extends StatefulWidget {
 
 class _TripListPageState extends State<TripListPage> {
   bool _synced = false;
-  String? _appliedRouteQuery;
-  String? _appliedDateQuery;
 
   @override
   void initState() {
@@ -53,18 +51,24 @@ class _TripListPageState extends State<TripListPage> {
     if (!mounted) {
       return;
     }
-    if (_synced &&
-        _appliedRouteQuery == widget.routeQuery &&
-        _appliedDateQuery == widget.dateQuery) {
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) {
       return;
     }
-    _synced = true;
-    _appliedRouteQuery = widget.routeQuery;
-    _appliedDateQuery = widget.dateQuery;
-    context.read<TripSearchController>().bootstrap(
-      routeQuery: widget.routeQuery,
-      dateQuery: widget.dateQuery,
-    );
+    final controller = context.read<TripSearchController>();
+    final queryDate = IstClock.parseYmd(widget.dateQuery);
+    final routeMismatch =
+        widget.routeQuery != null &&
+        widget.routeQuery != controller.selectedRouteId;
+    final dateMismatch =
+        queryDate != null && queryDate != controller.selectedDate;
+    if (!_synced || routeMismatch || dateMismatch) {
+      _synced = true;
+      controller.bootstrap(
+        routeQuery: widget.routeQuery,
+        dateQuery: widget.dateQuery,
+      );
+    }
   }
 
   void _onRouteChanged(String? routeId) {
@@ -75,7 +79,7 @@ class _TripListPageState extends State<TripListPage> {
     if (routeId == controller.selectedRouteId) {
       return;
     }
-    context.go(
+    context.push(
       tripsLocation(routeId: routeId, dateIst: controller.selectedDate),
     );
     controller.selectRoute(routeId);
@@ -87,7 +91,7 @@ class _TripListPageState extends State<TripListPage> {
     if (day == controller.selectedDate) {
       return;
     }
-    context.go(
+    context.push(
       tripsLocation(routeId: controller.selectedRouteId, dateIst: day),
     );
     controller.selectDate(day);
