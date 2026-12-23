@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/bookings/my_bookings_page.dart';
 import '../../features/trips/booking_page.dart';
 import '../../features/trips/trip_list_page.dart';
 import '../storage/app_prefs.dart';
@@ -45,6 +46,10 @@ GoRouter createAppRouter({
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: '/bookings',
+        builder: (context, state) => const MyBookingsPage(),
       ),
     ],
     redirect: (context, state) {

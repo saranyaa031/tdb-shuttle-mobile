@@ -100,7 +100,17 @@ class _TripListPageState extends State<TripListPage> {
     final controller = context.watch<TripSearchController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('TDB Shuttle')),
+      appBar: AppBar(
+        title: const Text('TDB Shuttle'),
+        actions: [
+          IconButton(
+            key: const Key('openBookings'),
+            tooltip: 'My bookings',
+            onPressed: () => context.push('/bookings'),
+            icon: const Icon(Icons.confirmation_number_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 16),
