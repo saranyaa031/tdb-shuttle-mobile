@@ -222,4 +222,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get semanticsThemeToDark => 'Switch to dark theme';
+
+  @override
+  String get shareBooking => 'Share booking';
+
+  @override
+  String get copyBookingLink => 'Copy link';
+
+  @override
+  String get bookingLinkCopied => 'Booking link copied.';
+
+  @override
+  String shareBookingMessage(String id, String phone, String link) {
+    return 'TDB Shuttle booking $id\nPhone: $phone\nOpen this link to view the booking:\n$link';
+  }
+
+  @override
+  String semanticsShareBooking(String id) {
+    return 'Share booking $id';
+  }
+
+  @override
+  String semanticsCopyBookingLink(String id) {
+    return 'Copy booking link $id';
+  }
 }

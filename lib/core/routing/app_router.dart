@@ -6,10 +6,12 @@ import '../../features/trips/booking_page.dart';
 import '../../features/trips/trip_list_page.dart';
 import '../storage/app_prefs.dart';
 import '../time/ist_clock.dart';
+import 'booking_link.dart';
 
 GoRouter createAppRouter({
   required AppPrefs prefs,
   DateTime Function()? nowIst,
+  String initialLocation = '/',
 }) {
   final clock = nowIst ?? IstClock.now;
 
@@ -21,7 +23,7 @@ GoRouter createAppRouter({
   }
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: initialLocation,
     routes: [
       GoRoute(
         path: '/',
@@ -45,7 +47,12 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: '/bookings',
-        builder: (context, state) => const MyBookingsPage(),
+        builder: (context, state) {
+          return MyBookingsPage(
+            phoneQuery: state.uri.queryParameters['phone'],
+            bookingIdQuery: state.uri.queryParameters['id'],
+          );
+        },
       ),
     ],
     redirect: (context, state) {
@@ -54,6 +61,13 @@ GoRouter createAppRouter({
       if (uri.host == 'trips' && (uri.path.isEmpty || uri.path == '/')) {
         final query = uri.query.isEmpty ? '' : '?${uri.query}';
         return '/trips$query';
+      }
+      // tdbshuttle://bookings?phone=9876543210&id=BKG-0001
+      if (uri.host == 'bookings' && (uri.path.isEmpty || uri.path == '/')) {
+        return bookingsLocation(
+          phone: uri.queryParameters['phone'],
+          bookingId: uri.queryParameters['id'],
+        );
       }
       return null;
     },

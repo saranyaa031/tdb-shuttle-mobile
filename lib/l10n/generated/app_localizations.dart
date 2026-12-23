@@ -475,6 +475,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch to dark theme'**
   String get semanticsThemeToDark;
+
+  /// No description provided for @shareBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Share booking'**
+  String get shareBooking;
+
+  /// No description provided for @copyBookingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyBookingLink;
+
+  /// No description provided for @bookingLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking link copied.'**
+  String get bookingLinkCopied;
+
+  /// No description provided for @shareBookingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'TDB Shuttle booking {id}\nPhone: {phone}\nOpen this link to view the booking:\n{link}'**
+  String shareBookingMessage(String id, String phone, String link);
+
+  /// No description provided for @semanticsShareBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Share booking {id}'**
+  String semanticsShareBooking(String id);
+
+  /// No description provided for @semanticsCopyBookingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy booking link {id}'**
+  String semanticsCopyBookingLink(String id);
 }
 
 class _AppLocalizationsDelegate

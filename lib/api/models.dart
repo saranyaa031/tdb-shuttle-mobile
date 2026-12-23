@@ -107,8 +107,20 @@ class CreateBookingRequest {
 
 String normalizePhone(String input) {
   var digits = input.replaceAll(RegExp(r'\D'), '');
-  if (digits.startsWith('91') && digits.length == 12) {
-    digits = digits.substring(2);
+  while (digits.length > 10) {
+    if (digits.startsWith('0091')) {
+      digits = digits.substring(4);
+      continue;
+    }
+    if (digits.startsWith('91')) {
+      digits = digits.substring(2);
+      continue;
+    }
+    if (digits.startsWith('0')) {
+      digits = digits.substring(1);
+      continue;
+    }
+    break;
   }
   return digits;
 }

@@ -7,11 +7,13 @@ import 'package:uuid/uuid.dart';
 import '../../api/models.dart';
 import '../../api/shuttle_api.dart';
 import '../../core/motion/app_motion.dart';
+import '../../core/routing/booking_link.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/time/ist_clock.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/brand_app_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../bookings/booking_share.dart';
 import '../locale_controller.dart';
 import 'trip_search_controller.dart';
 
@@ -395,6 +397,15 @@ class _SuccessView extends StatelessWidget {
           Text(
             l10n.departureTime(
               IstClock.formatTime(booking.departureIst, locale),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          BookingShareActions(
+            booking: booking,
+            shareMessage: l10n.shareBookingMessage(
+              booking.id,
+              booking.phone,
+              bookingDeepLink(phone: booking.phone, bookingId: booking.id),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
