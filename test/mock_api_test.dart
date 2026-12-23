@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pilgrim_shuttle_bus_seat_app/api/mock_shuttle_api.dart';
 import 'package:pilgrim_shuttle_bus_seat_app/api/models.dart';
 import 'package:pilgrim_shuttle_bus_seat_app/core/time/ist_clock.dart';
 
@@ -85,4 +86,44 @@ void main() {
       expect(await api.getBookings('0919876543210'), hasLength(1));
     },
   );
+
+  test('saved bookings survive a new mock API instance', () async {
+    await prepareTestBindings();
+    final prefs = await loadPrefs();
+    final first = MockShuttleApi(
+      failureRate: 0,
+      minDelay: Duration.zero,
+      maxDelay: Duration.zero,
+      simulateNetwork: false,
+      nowIst: frozenNow,
+      storage: prefs.storage,
+    );
+    final created = await first.createBooking(
+      const CreateBookingRequest(
+        tripId: 'NLK-PMB-2026-12-24-0600',
+        passengerName: 'Asha',
+        phone: '9123456780',
+        seats: 1,
+        idempotencyKey: 'persist-link',
+      ),
+    );
+
+    final restored = MockShuttleApi(
+      failureRate: 0,
+      minDelay: Duration.zero,
+      maxDelay: Duration.zero,
+      simulateNetwork: false,
+      nowIst: frozenNow,
+      storage: prefs.storage,
+    );
+    final bookings = await restored.getBookings('9123456780');
+    expect(bookings, hasLength(1));
+    expect(bookings.single.id, created.id);
+
+    final trip = (await restored.getTrips(
+      routeId: 'NLK-PMB',
+      dateIst: DateTime(2026, 12, 24),
+    )).firstWhere((item) => item.id == 'NLK-PMB-2026-12-24-0600');
+    expect(trip.remainingSeats, 39);
+  });
 }

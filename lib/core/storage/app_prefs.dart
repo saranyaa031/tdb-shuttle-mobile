@@ -10,6 +10,8 @@ class AppPrefs {
 
   final SharedPreferences _prefs;
 
+  SharedPreferences get storage => _prefs;
+
   static Future<AppPrefs> load() async {
     return AppPrefs(await SharedPreferences.getInstance());
   }

@@ -30,6 +30,20 @@ iOS simulator:
 xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
 ```
 
+After a booking, pilgrims can share a booking link on WhatsApp or copy it:
+
+```text
+tdbshuttle://bookings?phone=9876543210&id=BKG-0001
+```
+
+The phone that made the booking keeps it after the app is closed, so opening the link on that same phone shows the booking again.
+
+Android:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "tdbshuttle://bookings?phone=9876543210&id=BKG-0001"
+```
+
 Kill and reopen on Android:
 
 ```bash
@@ -45,7 +59,7 @@ Departure times, trip dates, and “departed” checks use India Standard Time (
 
 ## Mock API
 
-`lib/api/mock_shuttle_api.dart` implements:
+`lib/api/mock_shuttle_api.dart` is a local mock. Bookings are kept in memory and also saved on the device so lookup still works after the app is closed. It implements:
 
 - `getRoutes()`
 - `getTrips(routeId, dateIst)`

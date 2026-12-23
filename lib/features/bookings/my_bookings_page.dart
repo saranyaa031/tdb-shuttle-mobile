@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/models.dart';
 import '../../core/motion/app_motion.dart';
+import '../../core/routing/booking_link.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/time/ist_clock.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -10,10 +11,14 @@ import '../../core/widgets/brand_app_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../locale_controller.dart';
 import '../trips/trip_search_controller.dart';
+import 'booking_share.dart';
 import 'my_bookings_controller.dart';
 
 class MyBookingsPage extends StatefulWidget {
-  const MyBookingsPage({super.key});
+  const MyBookingsPage({super.key, this.phoneQuery, this.bookingIdQuery});
+
+  final String? phoneQuery;
+  final String? bookingIdQuery;
 
   @override
   State<MyBookingsPage> createState() => _MyBookingsPageState();
@@ -21,11 +26,47 @@ class MyBookingsPage extends StatefulWidget {
 
 class _MyBookingsPageState extends State<MyBookingsPage> {
   final _phoneController = TextEditingController();
+  String? _appliedPhoneQuery;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openFromQuery());
+  }
+
+  @override
+  void didUpdateWidget(covariant MyBookingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.phoneQuery != widget.phoneQuery ||
+        oldWidget.bookingIdQuery != widget.bookingIdQuery) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openFromQuery());
+    }
+  }
 
   @override
   void dispose() {
     _phoneController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openFromQuery() async {
+    if (!mounted) {
+      return;
+    }
+    final search = context.read<TripSearchController>();
+    if (search.routes.isEmpty) {
+      await search.loadRoutes();
+    }
+    if (!mounted) {
+      return;
+    }
+    final phone = widget.phoneQuery;
+    if (phone == null || phone.isEmpty || phone == _appliedPhoneQuery) {
+      return;
+    }
+    _appliedPhoneQuery = phone;
+    _phoneController.text = phone;
+    await context.read<MyBookingsController>().search(phone);
   }
 
   String _routeName(String routeId, String languageCode) {
@@ -154,6 +195,9 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: _BookingCard(
                       booking: controller.bookings[index],
+                      highlighted:
+                          widget.bookingIdQuery ==
+                          controller.bookings[index].id,
                       summary: l10n.bookingSummary(
                         _routeName(controller.bookings[index].routeId, locale),
                         IstClock.formatDate(
@@ -169,6 +213,14 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                                 BookingStatus.cancelled
                             ? l10n.statusCancelled
                             : l10n.statusConfirmed,
+                      ),
+                      shareMessage: l10n.shareBookingMessage(
+                        controller.bookings[index].id,
+                        controller.bookings[index].phone,
+                        bookingDeepLink(
+                          phone: controller.bookings[index].phone,
+                          bookingId: controller.bookings[index].id,
+                        ),
                       ),
                       departed: controller.bookings[index].isDeparted(
                         controller.nowIst,
@@ -216,14 +268,18 @@ class _BookingCard extends StatelessWidget {
   const _BookingCard({
     required this.booking,
     required this.summary,
+    required this.shareMessage,
     required this.departed,
     required this.onCancel,
+    this.highlighted = false,
   });
 
   final Booking booking;
   final String summary;
+  final String shareMessage;
   final bool departed;
   final VoidCallback onCancel;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -231,60 +287,73 @@ class _BookingCard extends StatelessWidget {
     final canCancel = booking.status == BookingStatus.confirmed && !departed;
     final cancelled = booking.status == BookingStatus.cancelled;
 
-    return AppSurface(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                cancelled
-                    ? Icons.confirmation_number_outlined
-                    : Icons.confirmation_number,
-                size: AppIconSize.lg,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  summary,
-                  key: Key('booking-${booking.id}'),
-                  style: Theme.of(context).textTheme.bodyLarge,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: highlighted
+            ? Border.all(color: Theme.of(context).colorScheme.primary, width: 2)
+            : null,
+      ),
+      child: AppSurface(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  cancelled
+                      ? Icons.confirmation_number_outlined
+                      : Icons.confirmation_number,
+                  size: AppIconSize.lg,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-              ),
-            ],
-          ),
-          if (departed && booking.status == BookingStatus.confirmed)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text(
-                l10n.cancelDeparted,
-                key: Key('departed-${booking.id}'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          if (booking.status == BookingStatus.confirmed)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Semantics(
-                button: true,
-                enabled: canCancel,
-                label: l10n.semanticsCancel(booking.id),
-                child: TextButton.icon(
-                  key: Key('cancel-${booking.id}'),
-                  onPressed: canCancel ? onCancel : null,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor: Theme.of(context).colorScheme.error,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    summary,
+                    key: Key('booking-${booking.id}'),
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  icon: const Icon(Icons.cancel_outlined, size: AppIconSize.md),
-                  label: Text(l10n.cancelBooking),
+                ),
+              ],
+            ),
+            if (departed && booking.status == BookingStatus.confirmed)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Text(
+                  l10n.cancelDeparted,
+                  key: Key('departed-${booking.id}'),
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            ),
-        ],
+            const SizedBox(height: AppSpacing.sm),
+            BookingShareActions(booking: booking, shareMessage: shareMessage),
+            if (booking.status == BookingStatus.confirmed)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  button: true,
+                  enabled: canCancel,
+                  label: l10n.semanticsCancel(booking.id),
+                  child: TextButton.icon(
+                    key: Key('cancel-${booking.id}'),
+                    onPressed: canCancel ? onCancel : null,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    icon: const Icon(
+                      Icons.cancel_outlined,
+                      size: AppIconSize.md,
+                    ),
+                    label: Text(l10n.cancelBooking),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

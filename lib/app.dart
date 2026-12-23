@@ -24,12 +24,14 @@ class TdbShuttleApp extends StatefulWidget {
     this.api,
     this.nowIst,
     this.showSplash = true,
+    this.initialLocation = '/',
   });
 
   final AppPrefs prefs;
   final ShuttleApi? api;
   final DateTime Function()? nowIst;
   final bool showSplash;
+  final String initialLocation;
 
   @override
   State<TdbShuttleApp> createState() => _TdbShuttleAppState();
@@ -45,8 +47,14 @@ class _TdbShuttleAppState extends State<TdbShuttleApp> {
     super.initState();
     _nowIst = widget.nowIst ?? IstClock.now;
     IstClock.nowFn = _nowIst;
-    _api = widget.api ?? MockShuttleApi(nowIst: _nowIst);
-    _router = createAppRouter(prefs: widget.prefs, nowIst: _nowIst);
+    _api =
+        widget.api ??
+        MockShuttleApi(nowIst: _nowIst, storage: widget.prefs.storage);
+    _router = createAppRouter(
+      prefs: widget.prefs,
+      nowIst: _nowIst,
+      initialLocation: widget.initialLocation,
+    );
   }
 
   @override

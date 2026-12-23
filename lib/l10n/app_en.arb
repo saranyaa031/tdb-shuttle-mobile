@@ -112,5 +112,28 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "semanticsThemeToLight": "Switch to light theme",
-  "semanticsThemeToDark": "Switch to dark theme"
+  "semanticsThemeToDark": "Switch to dark theme",
+  "shareBooking": "Share booking",
+  "copyBookingLink": "Copy link",
+  "bookingLinkCopied": "Booking link copied.",
+  "shareBookingMessage": "TDB Shuttle booking {id}\nPhone: {phone}\nOpen this link to view the booking:\n{link}",
+  "@shareBookingMessage": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "phone": { "type": "String" },
+      "link": { "type": "String" }
+    }
+  },
+  "semanticsShareBooking": "Share booking {id}",
+  "@semanticsShareBooking": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "semanticsCopyBookingLink": "Copy booking link {id}",
+  "@semanticsCopyBookingLink": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  }
 }

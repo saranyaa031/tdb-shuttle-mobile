@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:math';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/time/ist_clock.dart';
 import 'api_exception.dart';
@@ -11,6 +14,9 @@ import 'shuttle_api.dart';
 /// [createBooking] is idempotent on [CreateBookingRequest.idempotencyKey]:
 /// a retry after a lost response returns the original booking and does not
 /// decrement seats a second time.
+///
+/// When [storage] is provided, bookings are saved on the device so a shared
+/// booking link can reopen them after the app process is closed.
 class MockShuttleApi implements ShuttleApi {
   MockShuttleApi({
     this.failureRate = 0.2,
@@ -19,10 +25,15 @@ class MockShuttleApi implements ShuttleApi {
     Random? random,
     DateTime Function()? nowIst,
     this.simulateNetwork = true,
+    SharedPreferences? storage,
   }) : _random = random ?? Random(),
-       _nowIst = nowIst ?? IstClock.now {
+       _nowIst = nowIst ?? IstClock.now,
+       _storage = storage {
     _seed();
+    _restore();
   }
+
+  static const _storageKey = 'mockShuttleBookings';
 
   final double failureRate;
   final Duration minDelay;
@@ -30,6 +41,7 @@ class MockShuttleApi implements ShuttleApi {
   final bool simulateNetwork;
   final Random _random;
   final DateTime Function() _nowIst;
+  final SharedPreferences? _storage;
 
   final List<RouteInfo> _routes = const [
     RouteInfo(
@@ -187,6 +199,7 @@ class MockShuttleApi implements ShuttleApi {
     _bookingSeq += 1;
     _bookings[booking.id] = booking;
     _bookingsByIdempotencyKey[request.idempotencyKey] = booking;
+    await _persist();
     return booking;
   }
 
@@ -223,6 +236,135 @@ class MockShuttleApi implements ShuttleApi {
     );
     final cancelled = booking.copyWith(status: BookingStatus.cancelled);
     _bookings[booking.id] = cancelled;
+    await _persist();
     return cancelled;
   }
+
+  void _restore() {
+    final raw = _storage?.getString(_storageKey);
+    if (raw == null || raw.isEmpty) {
+      return;
+    }
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      return;
+    }
+    if (decoded is! Map) {
+      return;
+    }
+    final data = Map<String, dynamic>.from(decoded);
+    final bookings = data['bookings'];
+    if (bookings is List) {
+      for (final item in bookings) {
+        if (item is! Map) {
+          continue;
+        }
+        final booking = _bookingFromJson(Map<String, dynamic>.from(item));
+        if (booking == null) {
+          continue;
+        }
+        _bookings[booking.id] = booking;
+        if (booking.status == BookingStatus.confirmed) {
+          final trip = _trips[booking.tripId];
+          if (trip != null) {
+            final remaining = trip.remainingSeats - booking.seats;
+            _trips[trip.id] = trip.copyWith(
+              remainingSeats: remaining < 0 ? 0 : remaining,
+            );
+          }
+        }
+      }
+    }
+    final idempotency = data['idempotency'];
+    if (idempotency is Map) {
+      idempotency.forEach((key, value) {
+        final booking = _bookings[value];
+        if (key is String && booking != null) {
+          _bookingsByIdempotencyKey[key] = booking;
+        }
+      });
+    }
+    final seq = data['bookingSeq'];
+    if (seq is int && seq > _bookingSeq) {
+      _bookingSeq = seq;
+    } else {
+      for (final booking in _bookings.values) {
+        final number = int.tryParse(booking.id.replaceFirst('BKG-', ''));
+        if (number != null && number >= _bookingSeq) {
+          _bookingSeq = number + 1;
+        }
+      }
+    }
+  }
+
+  Future<void> _persist() async {
+    final storage = _storage;
+    if (storage == null) {
+      return;
+    }
+    final payload = <String, dynamic>{
+      'bookingSeq': _bookingSeq,
+      'bookings': [
+        for (final booking in _bookings.values) _bookingToJson(booking),
+      ],
+      'idempotency': {
+        for (final entry in _bookingsByIdempotencyKey.entries)
+          entry.key: entry.value.id,
+      },
+    };
+    await storage.setString(_storageKey, jsonEncode(payload));
+  }
+}
+
+Map<String, dynamic> _bookingToJson(Booking booking) {
+  return {
+    'id': booking.id,
+    'tripId': booking.tripId,
+    'routeId': booking.routeId,
+    'departureIst': booking.departureIst.toIso8601String(),
+    'passengerName': booking.passengerName,
+    'phone': booking.phone,
+    'seats': booking.seats,
+    'status': booking.status.name,
+  };
+}
+
+Booking? _bookingFromJson(Map<String, dynamic> json) {
+  final id = json['id'];
+  final tripId = json['tripId'];
+  final routeId = json['routeId'];
+  final departureRaw = json['departureIst'];
+  final passengerName = json['passengerName'];
+  final phone = json['phone'];
+  final seats = json['seats'];
+  final statusRaw = json['status'];
+  if (id is! String ||
+      tripId is! String ||
+      routeId is! String ||
+      departureRaw is! String ||
+      passengerName is! String ||
+      phone is! String ||
+      seats is! int ||
+      statusRaw is! String) {
+    return null;
+  }
+  final departureIst = DateTime.tryParse(departureRaw);
+  if (departureIst == null) {
+    return null;
+  }
+  return Booking(
+    id: id,
+    tripId: tripId,
+    routeId: routeId,
+    dateIst: DateTime(departureIst.year, departureIst.month, departureIst.day),
+    departureIst: departureIst,
+    passengerName: passengerName,
+    phone: phone,
+    seats: seats,
+    status: statusRaw == BookingStatus.cancelled.name
+        ? BookingStatus.cancelled
+        : BookingStatus.confirmed,
+  );
 }

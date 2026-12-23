@@ -35,6 +35,7 @@ Future<void> pumpApp(
   Size size = const Size(400, 900),
   double textScale = 1,
   Locale locale = const Locale('en'),
+  String initialLocation = '/',
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -54,6 +55,7 @@ Future<void> pumpApp(
       api: api,
       nowIst: nowIst ?? frozenNow,
       showSplash: false,
+      initialLocation: initialLocation,
     ),
   );
   await tester.pumpAndSettle();
