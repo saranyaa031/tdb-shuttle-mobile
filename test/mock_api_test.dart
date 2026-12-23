@@ -31,6 +31,7 @@ void main() {
         passengerName: 'Asha',
         phone: '9876543210',
         seats: 3,
+        idempotencyKey: 'k1',
       ),
     );
     final after = (await api.getTrips(
@@ -38,5 +39,28 @@ void main() {
       dateIst: DateTime(2026, 12, 23),
     )).firstWhere((trip) => trip.id == tripId);
     expect(after.remainingSeats, 7);
+  });
+
+  test('retry with the same idempotency key does not double-book', () async {
+    final api = buildApi();
+    const tripId = 'NLK-PMB-2026-12-23-1300';
+    const request = CreateBookingRequest(
+      tripId: tripId,
+      passengerName: 'Asha',
+      phone: '9876543210',
+      seats: 3,
+      idempotencyKey: 'same-key',
+    );
+
+    final first = await api.createBooking(request);
+    final second = await api.createBooking(request);
+    expect(second.id, first.id);
+
+    final trip = (await api.getTrips(
+      routeId: 'NLK-PMB',
+      dateIst: DateTime(2026, 12, 23),
+    )).firstWhere((item) => item.id == tripId);
+    expect(trip.remainingSeats, 7);
+    expect(await api.getBookings('9876543210'), hasLength(1));
   });
 }
