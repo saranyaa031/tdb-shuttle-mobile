@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'api/mock_shuttle_api.dart';
 import 'api/shuttle_api.dart';
+import 'core/routing/app_router.dart';
+import 'core/storage/app_prefs.dart';
 import 'core/time/ist_clock.dart';
-import 'features/trips/trip_list_page.dart';
 import 'features/trips/trip_search_controller.dart';
 
 class TdbShuttleApp extends StatefulWidget {
   const TdbShuttleApp({
     super.key,
+    required this.prefs,
     this.api,
     this.nowIst,
   });
 
+  final AppPrefs prefs;
   final ShuttleApi? api;
   final DateTime Function()? nowIst;
 
@@ -23,6 +27,7 @@ class TdbShuttleApp extends StatefulWidget {
 
 class _TdbShuttleAppState extends State<TdbShuttleApp> {
   late final ShuttleApi _api;
+  late final GoRouter _router;
   late final DateTime Function() _nowIst;
 
   @override
@@ -31,6 +36,7 @@ class _TdbShuttleAppState extends State<TdbShuttleApp> {
     _nowIst = widget.nowIst ?? IstClock.now;
     IstClock.nowFn = _nowIst;
     _api = widget.api ?? MockShuttleApi(nowIst: _nowIst);
+    _router = createAppRouter(prefs: widget.prefs, nowIst: _nowIst);
   }
 
   @override
@@ -38,18 +44,23 @@ class _TdbShuttleAppState extends State<TdbShuttleApp> {
     return MultiProvider(
       providers: [
         Provider<ShuttleApi>.value(value: _api),
+        Provider<AppPrefs>.value(value: widget.prefs),
         ChangeNotifierProvider(
-          create: (_) => TripSearchController(api: _api, nowIst: _nowIst),
+          create: (_) => TripSearchController(
+            api: _api,
+            prefs: widget.prefs,
+            nowIst: _nowIst,
+          ),
         ),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         title: 'TDB Shuttle',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB45309)),
           useMaterial3: true,
         ),
-        home: const TripListPage(),
+        routerConfig: _router,
       ),
     );
   }
