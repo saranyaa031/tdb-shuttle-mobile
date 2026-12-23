@@ -1,26 +1,98 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/routing/app_router.dart';
 import '../../core/time/ist_clock.dart';
-import 'booking_page.dart';
 import 'trip_search_controller.dart';
 
 class TripListPage extends StatefulWidget {
-  const TripListPage({super.key});
+  const TripListPage({
+    super.key,
+    this.routeQuery,
+    this.dateQuery,
+  });
+
+  final String? routeQuery;
+  final String? dateQuery;
 
   @override
   State<TripListPage> createState() => _TripListPageState();
 }
 
 class _TripListPageState extends State<TripListPage> {
+  bool _synced = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<TripSearchController>().bootstrap();
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncFromRoute());
+  }
+
+  @override
+  void didUpdateWidget(covariant TripListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.routeQuery != widget.routeQuery ||
+        oldWidget.dateQuery != widget.dateQuery) {
+      _syncFromRoute();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncFromRoute());
+  }
+
+  void _syncFromRoute() {
+    if (!mounted) {
+      return;
+    }
+    final controller = context.read<TripSearchController>();
+    final queryDate = IstClock.parseYmd(widget.dateQuery);
+    final routeMismatch =
+        widget.routeQuery != null &&
+        widget.routeQuery != controller.selectedRouteId;
+    final dateMismatch =
+        queryDate != null && queryDate != controller.selectedDate;
+    if (!_synced || routeMismatch || dateMismatch) {
+      _synced = true;
+      controller.bootstrap(
+        routeQuery: widget.routeQuery,
+        dateQuery: widget.dateQuery,
+      );
+    }
+  }
+
+  Future<void> _onRouteChanged(String? routeId) async {
+    if (routeId == null) {
+      return;
+    }
+    final controller = context.read<TripSearchController>();
+    await controller.selectRoute(routeId);
+    if (!mounted) {
+      return;
+    }
+    context.push(
+      tripsLocation(
+        routeId: controller.selectedRouteId,
+        dateIst: controller.selectedDate,
+      ),
+    );
+  }
+
+  Future<void> _onDateChanged(DateTime date) async {
+    final controller = context.read<TripSearchController>();
+    await controller.selectDate(date);
+    if (!mounted) {
+      return;
+    }
+    context.push(
+      tripsLocation(
+        routeId: controller.selectedRouteId,
+        dateIst: controller.selectedDate,
+      ),
+    );
   }
 
   @override
@@ -68,11 +140,7 @@ class _TripListPageState extends State<TripListPage> {
                             child: Text(route.nameEn),
                           ),
                       ],
-                      onChanged: (routeId) {
-                        if (routeId != null) {
-                          controller.selectRoute(routeId);
-                        }
-                      },
+                      onChanged: _onRouteChanged,
                     ),
                   ),
                 ),
@@ -95,7 +163,7 @@ class _TripListPageState extends State<TripListPage> {
                     key: Key('date-${IstClock.ymd(date)}'),
                     label: Text(IstClock.formatDate(date, 'en')),
                     selected: date == controller.selectedDate,
-                    onSelected: (_) => controller.selectDate(date),
+                    onSelected: (_) => _onDateChanged(date),
                   );
                 },
               ),
@@ -171,13 +239,9 @@ class _TripListBody extends StatelessWidget {
                         : Text(status),
                     enabled: bookable,
                     onTap: bookable
-                        ? () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => BookingPage(tripId: trip.id),
-                              ),
-                            );
-                          }
+                        ? () => context.push(
+                            '/trips/${trip.id}/book?route=${controller.selectedRouteId}&date=${IstClock.ymd(controller.selectedDate)}',
+                          )
                         : null,
                   ),
                 );
