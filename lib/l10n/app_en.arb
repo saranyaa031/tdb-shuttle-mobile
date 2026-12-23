@@ -1,0 +1,111 @@
+{
+  "@@locale": "en",
+  "appTitle": "TDB Shuttle",
+  "selectRoute": "Route",
+  "selectDate": "Travel date",
+  "tripsTitle": "Trips",
+  "myBookings": "My bookings",
+  "languageEnglish": "English",
+  "languageMalayalam": "മലയാളം",
+  "languageToggle": "Language",
+  "loading": "Loading",
+  "retry": "Retry",
+  "noTrips": "No trips for this route and date.",
+  "loadError": "Could not load trips. Check the connection and retry.",
+  "routesError": "Could not load routes. Check the connection and retry.",
+  "remainingSeats": "{count} seats left",
+  "@remainingSeats": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "full": "Full",
+  "departed": "Departed",
+  "bookTrip": "Book trip",
+  "departureTime": "Departs {time} IST",
+  "@departureTime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "passengerName": "Passenger name",
+  "phoneNumber": "Phone number",
+  "seats": "Seats",
+  "submitBooking": "Book seats",
+  "bookingInProgress": "Booking seats",
+  "nameRequired": "Enter the passenger name.",
+  "phoneInvalid": "Enter a 10-digit Indian mobile number.",
+  "seatsInvalid": "Enter at least 1 seat.",
+  "seatsExceed": "Only {count} seats are left.",
+  "@seatsExceed": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tripFull": "This trip is full.",
+  "tripDeparted": "This trip has already departed.",
+  "bookingSuccess": "Booking confirmed for {seats} seat(s). Remaining seats: {remaining}.",
+  "@bookingSuccess": {
+    "placeholders": {
+      "seats": { "type": "int" },
+      "remaining": { "type": "int" }
+    }
+  },
+  "bookingFailed": "Booking failed. Your details were kept so you can retry.",
+  "bookingIdLabel": "Booking ID: {id}",
+  "@bookingIdLabel": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "backToTrips": "Back to trips",
+  "lookupPhone": "Phone number used for booking",
+  "searchBookings": "Search bookings",
+  "noBookings": "No bookings found for this phone number.",
+  "bookingsError": "Could not load bookings. Retry.",
+  "statusConfirmed": "Confirmed",
+  "statusCancelled": "Cancelled",
+  "cancelBooking": "Cancel booking",
+  "confirmCancelTitle": "Cancel this booking?",
+  "confirmCancelBody": "Seats will be released if cancellation succeeds.",
+  "confirmCancelYes": "Cancel booking",
+  "confirmCancelNo": "Keep booking",
+  "cancelFailed": "Cancellation failed. The booking was restored.",
+  "cancelDeparted": "This trip has already departed. Cancellation is closed.",
+  "bookingSummary": "{route} · {date} · {time} IST · {seats} seat(s) · {status}",
+  "@bookingSummary": {
+    "placeholders": {
+      "route": { "type": "String" },
+      "date": { "type": "String" },
+      "time": { "type": "String" },
+      "seats": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "istNote": "All times are shown in India Standard Time (IST).",
+  "semanticsRoute": "Select shuttle route",
+  "semanticsDate": "Select travel date {date}",
+  "@semanticsDate": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "semanticsTrip": "Trip departing {time}, {seats} seats left",
+  "@semanticsTrip": {
+    "placeholders": {
+      "time": { "type": "String" },
+      "seats": { "type": "int" }
+    }
+  },
+  "semanticsBook": "Book seats on this trip",
+  "semanticsRetry": "Retry loading",
+  "semanticsSearch": "Search bookings by phone number",
+  "semanticsCancel": "Cancel booking {id}",
+  "@semanticsCancel": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "semanticsLanguage": "Switch language",
+  "semanticsMyBookings": "Open my bookings"
+}
