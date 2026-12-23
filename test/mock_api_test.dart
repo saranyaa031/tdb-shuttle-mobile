@@ -63,4 +63,26 @@ void main() {
     expect(trip.remainingSeats, 7);
     expect(await api.getBookings('9876543210'), hasLength(1));
   });
+
+  test(
+    'lookup matches the same booking across common Indian phone formats',
+    () async {
+      final api = buildApi();
+      await api.createBooking(
+        const CreateBookingRequest(
+          tripId: 'NLK-PMB-2026-12-23-1300',
+          passengerName: 'Asha',
+          phone: '9876543210',
+          seats: 1,
+          idempotencyKey: 'phone-formats',
+        ),
+      );
+
+      expect(await api.getBookings('9876543210'), hasLength(1));
+      expect(await api.getBookings('09876543210'), hasLength(1));
+      expect(await api.getBookings('919876543210'), hasLength(1));
+      expect(await api.getBookings('+91 98765 43210'), hasLength(1));
+      expect(await api.getBookings('0919876543210'), hasLength(1));
+    },
+  );
 }

@@ -95,6 +95,9 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       labelText: l10n.lookupPhone,
+                      errorText: controller.validationError == null
+                          ? null
+                          : l10n.phoneInvalid,
                       prefixIcon: const Icon(
                         Icons.phone_outlined,
                         size: AppIconSize.lg,
@@ -135,6 +138,8 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                   _phoneController.text,
                 ),
               )
+            else if (controller.validationError != null)
+              const SizedBox.shrink()
             else if (controller.searched && controller.bookings.isEmpty)
               AppEmptyState(
                 icon: Icons.confirmation_number_outlined,

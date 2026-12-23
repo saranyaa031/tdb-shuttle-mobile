@@ -98,6 +98,34 @@ void main() {
     expect(find.textContaining('Cancelled'), findsOneWidget);
   });
 
+  testWidgets('lookup finds a booking when the phone has a leading 0', (
+    tester,
+  ) async {
+    final api = buildApi();
+    await api.createBooking(
+      const CreateBookingRequest(
+        tripId: 'NLK-PMB-2026-12-23-1300',
+        passengerName: 'Asha',
+        phone: '9876543210',
+        seats: 2,
+        idempotencyKey: 'leading-zero',
+      ),
+    );
+
+    await pumpApp(tester, api: api);
+    await tester.tap(find.byKey(const Key('openBookings')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('lookupPhoneField')),
+      '09876543210',
+    );
+    await tester.tap(find.byKey(const Key('searchBookings')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('booking-BKG-0001')), findsOneWidget);
+    expect(find.byKey(const Key('noBookings')), findsNothing);
+  });
+
   testWidgets('departed booking disables cancel and shows the reason', (
     tester,
   ) async {

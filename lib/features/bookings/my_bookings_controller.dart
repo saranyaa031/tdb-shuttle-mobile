@@ -17,25 +17,45 @@ class MyBookingsController extends ChangeNotifier {
   bool loading = false;
   bool searched = false;
   String? error;
+  String? validationError;
   String? cancelError;
+  int _searchGeneration = 0;
 
   DateTime get nowIst => _nowIst();
 
   Future<void> search(String rawPhone) async {
+    final generation = ++_searchGeneration;
     phone = rawPhone;
-    loading = true;
     searched = true;
     error = null;
+    validationError = null;
     cancelError = null;
+    if (!isValidIndianMobile(rawPhone)) {
+      loading = false;
+      bookings = const [];
+      validationError = 'invalid-phone';
+      notifyListeners();
+      return;
+    }
+    loading = true;
     notifyListeners();
     try {
-      bookings = await _api.getBookings(rawPhone);
+      final result = await _api.getBookings(rawPhone);
+      if (generation != _searchGeneration) {
+        return;
+      }
+      bookings = result;
     } catch (err) {
+      if (generation != _searchGeneration) {
+        return;
+      }
       bookings = const [];
       error = err.toString();
     } finally {
-      loading = false;
-      notifyListeners();
+      if (generation == _searchGeneration) {
+        loading = false;
+        notifyListeners();
+      }
     }
   }
 
