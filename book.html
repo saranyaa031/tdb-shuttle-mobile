@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TDB Shuttle booking</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: Georgia, "Times New Roman", serif;
+        background: #fff7ed;
+        color: #1c1917;
+      }
+      main {
+        width: min(28rem, calc(100% - 2rem));
+        padding: 1.5rem;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
+      }
+      h1 {
+        margin: 0 0 0.75rem;
+        color: #9a3412;
+        font-size: 1.4rem;
+      }
+      p {
+        line-height: 1.5;
+      }
+      a.button {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        background: #9a3412;
+        color: #fff;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>TDB Shuttle booking</h1>
+      <p id="status">Opening this booking in TDB Shuttle…</p>
+      <p><a class="button" id="open" href="#">Open booking</a></p>
+      <p>
+        If the app does not open, install TDB Shuttle, then search My bookings
+        with the phone number from the shared message.
+      </p>
+    </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const phone = (params.get("phone") || "").replace(/\D/g, "");
+      const id = params.get("id") || "";
+      const query =
+        "phone=" +
+        encodeURIComponent(phone) +
+        (id ? "&id=" + encodeURIComponent(id) : "");
+      const deepLink = "tdbshuttle://bookings?" + query;
+      const androidIntent =
+        "intent://bookings?" +
+        query +
+        "#Intent;scheme=tdbshuttle;package=com.tdb.pilgrim_shuttle_bus_seat_app;end";
+      const target = /Android/i.test(navigator.userAgent)
+        ? androidIntent
+        : deepLink;
+      const open = document.getElementById("open");
+      open.setAttribute("href", target);
+      window.location.replace(target);
+    </script>
+  </body>
+</html>
