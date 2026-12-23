@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'TDB Shuttle';
 
   @override
+  String get brandSubtitle => 'Nilakkal · Pamba · Erumeli';
+
+  @override
   String get selectRoute => 'Route';
 
   @override
@@ -207,4 +210,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get semanticsMyBookings => 'Open my bookings';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get semanticsThemeToLight => 'Switch to light theme';
+
+  @override
+  String get semanticsThemeToDark => 'Switch to dark theme';
 }

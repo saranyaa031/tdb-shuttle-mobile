@@ -6,7 +6,11 @@ import 'package:uuid/uuid.dart';
 
 import '../../api/models.dart';
 import '../../api/shuttle_api.dart';
+import '../../core/motion/app_motion.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../core/time/ist_clock.dart';
+import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/brand_app_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../locale_controller.dart';
 import 'trip_search_controller.dart';
@@ -148,122 +152,200 @@ class _BookingPageState extends State<BookingPage> {
     final trip = _trip(search);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bookTrip)),
+      appBar: BrandAppBar(title: l10n.bookTrip, subtitle: l10n.appTitle),
       body: SafeArea(
-        child: trip == null
+        child: _booking != null
+            ? SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: _SuccessView(
+                  booking: _booking!,
+                  remaining: _remainingAfterBooking ?? 0,
+                  focusNode: _resultFocus,
+                  locale: locale,
+                ),
+              )
+            : trip == null
             ? Center(
                 child: search.loadingTrips
-                    ? const CircularProgressIndicator()
-                    : Text(l10n.noTrips),
+                    ? const Padding(
+                        padding: EdgeInsets.all(AppSpacing.md),
+                        child: AppSkeletonList(itemCount: 2),
+                      )
+                    : AppEmptyState(
+                        icon: Icons.directions_bus_outlined,
+                        message: l10n.noTrips,
+                      ),
               )
             : SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: _booking != null
-                    ? _SuccessView(
-                        booking: _booking!,
-                        remaining: _remainingAfterBooking ?? 0,
-                        focusNode: _resultFocus,
-                        locale: locale,
-                      )
-                    : Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppSurface(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Row(
                           children: [
-                            Text(
-                              l10n.departureTime(
-                                IstClock.formatTime(trip.departureIst, locale),
-                              ),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(l10n.remainingSeats(trip.remainingSeats)),
-                            const SizedBox(height: 16),
-                            TextFormField(
-                              key: const Key('nameField'),
-                              controller: _nameController,
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                labelText: l10n.passengerName,
-                                border: const OutlineInputBorder(),
-                              ),
-                              validator: (value) {
-                                if (value == null || value.trim().length < 2) {
-                                  return l10n.nameRequired;
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              key: const Key('phoneField'),
-                              controller: _phoneController,
-                              keyboardType: TextInputType.phone,
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                labelText: l10n.phoneNumber,
-                                border: const OutlineInputBorder(),
-                              ),
-                              validator: (value) {
-                                if (value == null ||
-                                    !isValidIndianMobile(value)) {
-                                  return l10n.phoneInvalid;
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              key: const Key('seatsField'),
-                              controller: _seatsController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: l10n.seats,
-                                border: const OutlineInputBorder(),
-                              ),
-                              validator: (value) {
-                                final seats = int.tryParse(value?.trim() ?? '');
-                                if (seats == null || seats < 1) {
-                                  return l10n.seatsInvalid;
-                                }
-                                if (seats > trip.remainingSeats) {
-                                  return l10n.seatsExceed(trip.remainingSeats);
-                                }
-                                return null;
-                              },
-                            ),
-                            if (_error != null) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                _error!,
-                                key: const Key('bookingError'),
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.md,
                                 ),
                               ),
-                            ],
-                            const SizedBox(height: 20),
-                            Semantics(
-                              button: true,
-                              label: l10n.semanticsBook,
-                              child: FilledButton(
-                                key: const Key('submitBooking'),
-                                onPressed: _submitting
-                                    ? null
-                                    : () => _submit(trip),
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(48),
-                                ),
-                                child: Text(
-                                  _submitting
-                                      ? l10n.bookingInProgress
-                                      : l10n.submitBooking,
-                                ),
+                              child: Icon(
+                                Icons.schedule,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.departureTime(
+                                      IstClock.formatTime(
+                                        trip.departureIst,
+                                        locale,
+                                      ),
+                                    ),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    l10n.remainingSeats(trip.remainingSeats),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextFormField(
+                        key: const Key('nameField'),
+                        controller: _nameController,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: l10n.passengerName,
+                          prefixIcon: const Icon(
+                            Icons.person_outline,
+                            size: AppIconSize.lg,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().length < 2) {
+                            return l10n.nameRequired;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextFormField(
+                        key: const Key('phoneField'),
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: l10n.phoneNumber,
+                          prefixIcon: const Icon(
+                            Icons.phone_outlined,
+                            size: AppIconSize.lg,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || !isValidIndianMobile(value)) {
+                            return l10n.phoneInvalid;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextFormField(
+                        key: const Key('seatsField'),
+                        controller: _seatsController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: l10n.seats,
+                          prefixIcon: const Icon(
+                            Icons.event_seat_outlined,
+                            size: AppIconSize.lg,
+                          ),
+                        ),
+                        validator: (value) {
+                          final seats = int.tryParse(value?.trim() ?? '');
+                          if (seats == null || seats < 1) {
+                            return l10n.seatsInvalid;
+                          }
+                          if (seats > trip.remainingSeats) {
+                            return l10n.seatsExceed(trip.remainingSeats);
+                          }
+                          return null;
+                        },
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        AppSurface(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: AppIconSize.md,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  _error!,
+                                  key: const Key('bookingError'),
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                      Semantics(
+                        button: true,
+                        label: l10n.semanticsBook,
+                        child: FilledButton.icon(
+                          key: const Key('submitBooking'),
+                          onPressed: _submitting ? null : () => _submit(trip),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                          icon: Icon(
+                            _submitting
+                                ? Icons.hourglass_top
+                                : Icons.confirmation_number_outlined,
+                            size: AppIconSize.md,
+                          ),
+                          label: Text(
+                            _submitting
+                                ? l10n.bookingInProgress
+                                : l10n.submitBooking,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
       ),
     );
@@ -286,36 +368,46 @@ class _SuccessView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          liveRegion: true,
-          child: Focus(
-            focusNode: focusNode,
-            child: Text(
-              l10n.bookingSuccess(booking.seats, remaining),
-              key: const Key('bookingSuccess'),
-              style: Theme.of(context).textTheme.titleMedium,
+    final scheme = Theme.of(context).colorScheme;
+    return AppSurface(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ScaleIn(
+            child: Icon(Icons.check_circle, size: 48, color: scheme.tertiary),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Semantics(
+            liveRegion: true,
+            child: Focus(
+              focusNode: focusNode,
+              child: Text(
+                l10n.bookingSuccess(booking.seats, remaining),
+                key: const Key('bookingSuccess'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(l10n.bookingIdLabel(booking.id)),
-        const SizedBox(height: 8),
-        Text(
-          l10n.departureTime(
-            IstClock.formatTime(booking.departureIst, locale),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.bookingIdLabel(booking.id)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.departureTime(
+              IstClock.formatTime(booking.departureIst, locale),
+            ),
           ),
-        ),
-        const SizedBox(height: 20),
-        FilledButton(
-          key: const Key('backToTrips'),
-          onPressed: () => context.pop(),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          child: Text(l10n.backToTrips),
-        ),
-      ],
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            key: const Key('backToTrips'),
+            onPressed: () => context.pop(),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            child: Text(l10n.backToTrips),
+          ),
+        ],
+      ),
     );
   }
 }

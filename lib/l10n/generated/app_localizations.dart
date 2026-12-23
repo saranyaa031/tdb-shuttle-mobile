@@ -104,6 +104,12 @@ abstract class AppLocalizations {
   /// **'TDB Shuttle'**
   String get appTitle;
 
+  /// No description provided for @brandSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nilakkal · Pamba · Erumeli'**
+  String get brandSubtitle;
+
   /// No description provided for @selectRoute.
   ///
   /// In en, this message translates to:
@@ -445,6 +451,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open my bookings'**
   String get semanticsMyBookings;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @semanticsThemeToLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light theme'**
+  String get semanticsThemeToLight;
+
+  /// No description provided for @semanticsThemeToDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark theme'**
+  String get semanticsThemeToDark;
 }
 
 class _AppLocalizationsDelegate

@@ -11,8 +11,7 @@ class RouteInfo {
   final String nameEn;
   final String nameMl;
 
-  String nameFor(String languageCode) =>
-      languageCode == 'ml' ? nameMl : nameEn;
+  String nameFor(String languageCode) => languageCode == 'ml' ? nameMl : nameEn;
 }
 
 class Trip {

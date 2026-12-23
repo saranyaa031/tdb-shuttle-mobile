@@ -5,11 +5,9 @@ import '../../api/shuttle_api.dart';
 import '../../core/time/ist_clock.dart';
 
 class MyBookingsController extends ChangeNotifier {
-  MyBookingsController({
-    required ShuttleApi api,
-    DateTime Function()? nowIst,
-  }) : _api = api,
-       _nowIst = nowIst ?? IstClock.now;
+  MyBookingsController({required ShuttleApi api, DateTime Function()? nowIst})
+    : _api = api,
+      _nowIst = nowIst ?? IstClock.now;
 
   final ShuttleApi _api;
   final DateTime Function() _nowIst;
