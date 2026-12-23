@@ -21,7 +21,8 @@ class IstClock {
     );
   }
 
-  static DateTime dateOnly(DateTime ist) => DateTime(ist.year, ist.month, ist.day);
+  static DateTime dateOnly(DateTime ist) =>
+      DateTime(ist.year, ist.month, ist.day);
 
   static String ymd(DateTime ist) {
     final y = ist.year.toString().padLeft(4, '0');

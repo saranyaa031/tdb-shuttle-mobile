@@ -12,8 +12,16 @@ class _GatedApi implements ShuttleApi {
 
   @override
   Future<List<RouteInfo>> getRoutes() async => const [
-    RouteInfo(id: 'NLK-PMB', nameEn: 'Nilakkal → Pamba', nameMl: 'നിലയ്ക്കൽ → പമ്പ'),
-    RouteInfo(id: 'PMB-NLK', nameEn: 'Pamba → Nilakkal', nameMl: 'പമ്പ → നിലയ്ക്കൽ'),
+    RouteInfo(
+      id: 'NLK-PMB',
+      nameEn: 'Nilakkal → Pamba',
+      nameMl: 'നിലയ്ക്കൽ → പമ്പ',
+    ),
+    RouteInfo(
+      id: 'PMB-NLK',
+      nameEn: 'Pamba → Nilakkal',
+      nameMl: 'പമ്പ → നിലയ്ക്കൽ',
+    ),
   ];
 
   @override

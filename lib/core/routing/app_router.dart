@@ -62,7 +62,24 @@ GoRouter createAppRouter({
       return null;
     },
     errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text(state.error.toString())),
+      appBar: AppBar(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 32,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              const SizedBox(height: 12),
+              Text(state.error.toString(), textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

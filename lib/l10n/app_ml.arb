@@ -1,6 +1,7 @@
 {
   "@@locale": "ml",
   "appTitle": "ടിഡിബി ഷട്ടിൽ",
+  "brandSubtitle": "നിലയ്ക്കൽ · പമ്പ · എരുമേലി",
   "selectRoute": "റൂട്ട്",
   "selectDate": "യാത്രാ തീയതി",
   "tripsTitle": "ട്രിപ്പുകൾ",
@@ -56,5 +57,9 @@
   "semanticsSearch": "ഫോൺ നമ്പർ ഉപയോഗിച്ച് ബുക്കിങ്ങുകൾ തിരയുക",
   "semanticsCancel": "ബുക്കിംഗ് {id} റദ്ദാക്കുക",
   "semanticsLanguage": "ഭാഷ മാറ്റുക",
-  "semanticsMyBookings": "എന്റെ ബുക്കിങ്ങുകൾ തുറക്കുക"
+  "semanticsMyBookings": "എന്റെ ബുക്കിങ്ങുകൾ തുറക്കുക",
+  "themeLight": "ലൈറ്റ്",
+  "themeDark": "ഡാർക്ക്",
+  "semanticsThemeToLight": "ലൈറ്റ് തീമിലേക്ക് മാറ്റുക",
+  "semanticsThemeToDark": "ഡാർക്ക് തീമിലേക്ക് മാറ്റുക"
 }

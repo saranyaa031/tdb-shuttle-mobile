@@ -78,31 +78,32 @@ void main() {
     expect(find.byKey(const Key('bookingSuccess')), findsOneWidget);
   });
 
-  testWidgets('failed submit keeps form values and retry does not double-book', (
-    tester,
-  ) async {
-    final inner = buildApi();
-    final api = _CountingApi(inner)..failNextCreate = true;
-    await pumpApp(tester, api: api);
-    await _openBookingForm(tester);
+  testWidgets(
+    'failed submit keeps form values and retry does not double-book',
+    (tester) async {
+      final inner = buildApi();
+      final api = _CountingApi(inner)..failNextCreate = true;
+      await pumpApp(tester, api: api);
+      await _openBookingForm(tester);
 
-    await tester.tap(find.byKey(const Key('submitBooking')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('submitBooking')));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('bookingError')), findsOneWidget);
-    expect(find.text('Asha Nair'), findsOneWidget);
-    expect(find.text('9876543210'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+      expect(find.byKey(const Key('bookingError')), findsOneWidget);
+      expect(find.text('Asha Nair'), findsOneWidget);
+      expect(find.text('9876543210'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('submitBooking')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('bookingSuccess')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('submitBooking')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('bookingSuccess')), findsOneWidget);
 
-    final trip = (await inner.getTrips(
-      routeId: 'NLK-PMB',
-      dateIst: DateTime(2026, 12, 23),
-    )).firstWhere((item) => item.id == 'NLK-PMB-2026-12-23-1300');
-    expect(trip.remainingSeats, 8);
-    expect(await inner.getBookings('9876543210'), hasLength(1));
-  });
+      final trip = (await inner.getTrips(
+        routeId: 'NLK-PMB',
+        dateIst: DateTime(2026, 12, 23),
+      )).firstWhere((item) => item.id == 'NLK-PMB-2026-12-23-1300');
+      expect(trip.remainingSeats, 8);
+      expect(await inner.getBookings('9876543210'), hasLength(1));
+    },
+  );
 }

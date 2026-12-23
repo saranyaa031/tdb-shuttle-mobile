@@ -121,17 +121,18 @@ class MockShuttleApi implements ShuttleApi {
   }) async {
     await _simulateNetwork();
     final day = IstClock.dateOnly(dateIst);
-    final trips = _trips.values
-        .where(
-          (trip) =>
-              trip.routeId == routeId &&
-              trip.dateIst.year == day.year &&
-              trip.dateIst.month == day.month &&
-              trip.dateIst.day == day.day,
-        )
-        .map((trip) => trip.copyWith())
-        .toList()
-      ..sort((a, b) => a.departureIst.compareTo(b.departureIst));
+    final trips =
+        _trips.values
+            .where(
+              (trip) =>
+                  trip.routeId == routeId &&
+                  trip.dateIst.year == day.year &&
+                  trip.dateIst.month == day.month &&
+                  trip.dateIst.day == day.day,
+            )
+            .map((trip) => trip.copyWith())
+            .toList()
+          ..sort((a, b) => a.departureIst.compareTo(b.departureIst));
     return trips;
   }
 
@@ -193,11 +194,12 @@ class MockShuttleApi implements ShuttleApi {
   Future<List<Booking>> getBookings(String phone) async {
     await _simulateNetwork();
     final normalized = normalizePhone(phone);
-    final matches = _bookings.values
-        .where((booking) => booking.phone == normalized)
-        .map((booking) => booking.copyWith())
-        .toList()
-      ..sort((a, b) => a.departureIst.compareTo(b.departureIst));
+    final matches =
+        _bookings.values
+            .where((booking) => booking.phone == normalized)
+            .map((booking) => booking.copyWith())
+            .toList()
+          ..sort((a, b) => a.departureIst.compareTo(b.departureIst));
     return matches;
   }
 

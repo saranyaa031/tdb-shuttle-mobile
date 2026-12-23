@@ -55,10 +55,7 @@ void main() {
       ),
     );
 
-    final controller = MyBookingsController(
-      api: api,
-      nowIst: frozenNow,
-    );
+    final controller = MyBookingsController(api: api, nowIst: frozenNow);
     await controller.search('9876543210');
     api.failCancel = true;
     await controller.cancel(booking.id);

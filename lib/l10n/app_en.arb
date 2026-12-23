@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "TDB Shuttle",
+  "brandSubtitle": "Nilakkal · Pamba · Erumeli",
   "selectRoute": "Route",
   "selectDate": "Travel date",
   "tripsTitle": "Trips",
@@ -107,5 +108,9 @@
     }
   },
   "semanticsLanguage": "Switch language",
-  "semanticsMyBookings": "Open my bookings"
+  "semanticsMyBookings": "Open my bookings",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "semanticsThemeToLight": "Switch to light theme",
+  "semanticsThemeToDark": "Switch to dark theme"
 }

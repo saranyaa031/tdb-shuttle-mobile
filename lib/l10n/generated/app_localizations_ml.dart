@@ -12,6 +12,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get appTitle => 'ടിഡിബി ഷട്ടിൽ';
 
   @override
+  String get brandSubtitle => 'നിലയ്ക്കൽ · പമ്പ · എരുമേലി';
+
+  @override
   String get selectRoute => 'റൂട്ട്';
 
   @override
@@ -209,4 +212,16 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get semanticsMyBookings => 'എന്റെ ബുക്കിങ്ങുകൾ തുറക്കുക';
+
+  @override
+  String get themeLight => 'ലൈറ്റ്';
+
+  @override
+  String get themeDark => 'ഡാർക്ക്';
+
+  @override
+  String get semanticsThemeToLight => 'ലൈറ്റ് തീമിലേക്ക് മാറ്റുക';
+
+  @override
+  String get semanticsThemeToDark => 'ഡാർക്ക് തീമിലേക്ക് മാറ്റുക';
 }

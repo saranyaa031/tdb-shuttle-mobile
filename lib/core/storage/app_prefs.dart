@@ -6,6 +6,7 @@ class AppPrefs {
   static const _routeKey = 'selectedRouteId';
   static const _dateKey = 'selectedDate';
   static const _localeKey = 'localeCode';
+  static const _themeKey = 'themeMode';
 
   final SharedPreferences _prefs;
 
@@ -19,6 +20,9 @@ class AppPrefs {
 
   String get localeCode => _prefs.getString(_localeKey) ?? 'en';
 
+  String get themeModeCode =>
+      _prefs.getString(_themeKey) == 'light' ? 'light' : 'dark';
+
   Future<void> saveSelection({
     required String routeId,
     required String dateYmd,
@@ -29,5 +33,9 @@ class AppPrefs {
 
   Future<void> saveLocale(String localeCode) async {
     await _prefs.setString(_localeKey, localeCode);
+  }
+
+  Future<void> saveThemeMode(String themeMode) async {
+    await _prefs.setString(_themeKey, themeMode);
   }
 }

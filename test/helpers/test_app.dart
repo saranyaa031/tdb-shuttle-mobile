@@ -53,6 +53,7 @@ Future<void> pumpApp(
       prefs: prefs,
       api: api,
       nowIst: nowIst ?? frozenNow,
+      showSplash: false,
     ),
   );
   await tester.pumpAndSettle();
