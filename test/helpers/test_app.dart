@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:pilgrim_shuttle_bus_seat_app/api/mock_shuttle_api.dart';
@@ -13,6 +13,7 @@ Future<void> prepareTestBindings() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
   await initializeDateFormatting('en');
+  await initializeDateFormatting('ml');
 }
 
 MockShuttleApi buildApi({DateTime Function()? nowIst}) {
@@ -31,13 +32,22 @@ Future<void> pumpApp(
   WidgetTester tester, {
   required ShuttleApi api,
   DateTime Function()? nowIst,
+  Size size = const Size(400, 900),
+  double textScale = 1,
+  Locale locale = const Locale('en'),
 }) async {
-  tester.view.physicalSize = const Size(400, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final prefs = await loadPrefs();
+  if (locale.languageCode != 'en') {
+    await prefs.saveLocale(locale.languageCode);
+  }
+
   await tester.pumpWidget(
     TdbShuttleApp(
       prefs: prefs,
